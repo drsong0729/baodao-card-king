@@ -1,0 +1,341 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{db}/documents {
+    function signed() {
+      return request.auth != null && request.auth.token.firebase.sign_in_provider == 'google.com';
+    }
+    function own(uid) {
+      return signed() && request.auth.uid == uid;
+    }
+    function changed() {
+      return request.resource.data.diff(resource.data).affectedKeys();
+    }
+    function userDoc(uid) {
+      return /databases/$(db)/documents/users/$(uid);
+    }
+    function matchDoc(mid) {
+      return /databases/$(db)/documents/matches/$(mid);
+    }
+    function isThisHour(h) {
+      return h is int
+        && h * 3600000 <= request.time.toMillis()
+        && request.time.toMillis() < (h + 1) * 3600000;
+    }
+
+    // 台灣時間的「今天」與「這一週」（週一換週）
+    function isToday(day) {
+      return day is int
+        && day * 86400000 <= request.time.toMillis() + 28800000
+        && request.time.toMillis() + 28800000 < (day + 1) * 86400000;
+    }
+    function isThisWeek(w) {
+      return w is int
+        && w * 604800000 <= request.time.toMillis() + 288000000
+        && request.time.toMillis() + 288000000 < (w + 1) * 604800000;
+    }
+
+    // 暱稱：文件名稱就是小寫暱稱，已存在就不能再建立，所以不會重複
+    match /nicknames/{key} {
+      allow get: if signed();
+      allow create: if signed()
+        && request.resource.data.keys().hasOnly(['uid', 'nick'])
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.nick.lower() == key
+        && request.resource.data.nick.size() >= 2
+        && request.resource.data.nick.size() <= 10
+        && getAfter(userDoc(request.auth.uid)).data.nick == request.resource.data.nick;
+    }
+
+    match /users/{uid} {
+      allow get: if own(uid);
+      allow create: if own(uid)
+        && request.resource.data.keys().hasOnly(['nick', 'coins', 'tea', 'teaHour', 'free', 'pulls', 'pity', 'wins', 'losses', 'draws', 'd', 'rk', 'st', 'stl', 'ti', 'lastMatch', 'settled', 'seen'])
+        && request.resource.data.coins == 0
+        && request.resource.data.tea == 100
+        && request.resource.data.teaHour == 0
+        && request.resource.data.free == 50
+        && request.resource.data.pulls == 0
+        && request.resource.data.pity == 0
+        && request.resource.data.d == {'day': 0, 'p': {}, 'c': [], 'bot': 0}
+        && request.resource.data.rk == {'week': 0, 'pts': 0}
+        && request.resource.data.st == {}
+        && request.resource.data.stl == ''
+        && request.resource.data.ti == ''
+        && request.resource.data.wins == 0
+        && request.resource.data.losses == 0
+        && request.resource.data.draws == 0
+        && request.resource.data.lastMatch == ''
+        && request.resource.data.settled == ''
+        && getAfter(/databases/$(db)/documents/nicknames/$(request.resource.data.nick.lower())).data.uid == uid;
+      allow update: if own(uid)
+        && (seenOnly() || freeDraw() || paidDraw() || practice() || joinMatch(uid) || settle(uid)
+          || progress() || quest() || botWin() || newWeek() || claimSet() || title());
+
+      function seenOnly() {
+        return changed().hasOnly(['seen']) && request.resource.data.seen == request.time;
+      }
+      function drawn() {
+        return request.resource.data.pulls == resource.data.pulls + 10
+          && request.resource.data.pity is int
+          && request.resource.data.pity >= 0
+          && request.resource.data.pity < 100;
+      }
+      function freeDraw() {
+        return changed().hasOnly(['free', 'pulls', 'pity']) && drawn()
+          && resource.data.free >= 10
+          && request.resource.data.free == resource.data.free - 10;
+      }
+      function paidDraw() {
+        return changed().hasOnly(['coins', 'pulls', 'pity']) && drawn()
+          && resource.data.coins >= 1000
+          && request.resource.data.coins == resource.data.coins - 1000;
+      }
+      function teaSpent() {
+        return isThisHour(request.resource.data.teaHour)
+          && request.resource.data.tea == (resource.data.teaHour == request.resource.data.teaHour ? resource.data.tea : 100) - 2
+          && request.resource.data.tea >= 0;
+      }
+      function practice() {
+        return changed().hasOnly(['tea', 'teaHour']) && teaSpent();
+      }
+      // 進入配對賽：同一場只能登記一次，避免重複領獎
+      function joinMatch(uid) {
+        return changed().hasOnly(['tea', 'teaHour', 'lastMatch']) && teaSpent()
+          && uid in get(matchDoc(request.resource.data.lastMatch)).data.p
+          && !exists(/databases/$(db)/documents/matches/$(request.resource.data.lastMatch)/joined/$(uid))
+          && existsAfter(/databases/$(db)/documents/matches/$(request.resource.data.lastMatch)/joined/$(uid));
+      }
+      function result(mid, who) {
+        return /databases/$(db)/documents/matches/$(mid)/results/$(who);
+      }
+      function opponent(mid, uid) {
+        return get(matchDoc(mid)).data.p[0] == uid ? get(matchDoc(mid)).data.p[1] : get(matchDoc(mid)).data.p[0];
+      }
+      // 勝利：對手也承認，或對手 45 秒內沒有回報（斷線）
+      function confirmed(mid, uid) {
+        return exists(result(mid, opponent(mid, uid)))
+          ? get(result(mid, opponent(mid, uid))).data.win == uid
+          : request.time > get(result(mid, uid)).data.at + duration.value(45, 's');
+      }
+      function settle(uid) {
+        return changed().hasOnly(['settled', 'coins', 'wins', 'losses', 'draws', 'rk'])
+          && resource.data.settled != resource.data.lastMatch
+          && request.resource.data.settled == resource.data.lastMatch
+          && (settleFriend() || settleWin(uid) || settleLoss() || settleDraw());
+      }
+      // 好友對戰沒有金幣也不算排位
+      function settleFriend() {
+        return changed().hasOnly(['settled'])
+          && get(matchDoc(resource.data.lastMatch)).data.fr == true;
+      }
+      function settleWin(uid) {
+        return changed().hasOnly(['settled', 'coins', 'wins', 'rk'])
+          && request.resource.data.coins == resource.data.coins + 100
+          && request.resource.data.wins == resource.data.wins + 1
+          && rankTo(resource.data.rk.pts + 25)
+          && get(matchDoc(resource.data.lastMatch)).data.fr == false
+          && get(result(resource.data.lastMatch, uid)).data.win == uid
+          && confirmed(resource.data.lastMatch, uid);
+      }
+      function settleLoss() {
+        return changed().hasOnly(['settled', 'losses', 'rk'])
+          && request.resource.data.losses == resource.data.losses + 1
+          && rankTo(resource.data.rk.pts >= 15 ? resource.data.rk.pts - 15 : 0);
+      }
+      function settleDraw() {
+        return changed().hasOnly(['settled', 'draws'])
+          && request.resource.data.draws == resource.data.draws + 1;
+      }
+      function rankTo(pts) {
+        return request.resource.data.rk == {'week': resource.data.rk.week, 'pts': pts};
+      }
+
+      // 每日資料 d：day 今天、p 任務進度、c 已領的任務、bot 今天領過幾場補位獎金
+      function oldDay() {
+        return resource.data.d.day == request.resource.data.d.day ? resource.data.d : {'day': 0, 'p': {}, 'c': [], 'bot': 0};
+      }
+      function dayOk() {
+        return isToday(request.resource.data.d.day)
+          && request.resource.data.d.keys().hasOnly(['day', 'p', 'c', 'bot'])
+          && request.resource.data.d.p is map
+          && request.resource.data.d.p.size() <= 40;
+      }
+      function progress() {
+        return changed().hasOnly(['d']) && dayOk()
+          && request.resource.data.d.c == oldDay().c
+          && request.resource.data.d.bot == oldDay().bot;
+      }
+      function newQuest() {
+        return request.resource.data.d.c.removeAll(oldDay().c);
+      }
+      // 每個任務一天只能領一次，全部加起來最多 1000 金幣
+      function quest() {
+        return changed().hasOnly(['d', 'coins']) && dayOk()
+          && request.resource.data.d.bot == oldDay().bot
+          && request.resource.data.d.c.size() == oldDay().c.size() + 1
+          && request.resource.data.d.c.hasAll(oldDay().c)
+          && newQuest().size() == 1
+          && newQuest()[0] in ['w', 'a', 'b', 'z']
+          && (newQuest()[0] != 'z' || oldDay().c.size() == 3)
+          && request.resource.data.coins == resource.data.coins + (newQuest()[0] in ['w', 'z'] ? 300 : 200);
+      }
+      // 電腦補位：每場 50 金幣，一天最多 10 場
+      function botWin() {
+        return changed().hasOnly(['d', 'coins']) && dayOk()
+          && request.resource.data.d.c == oldDay().c
+          && request.resource.data.d.bot == oldDay().bot + 1
+          && request.resource.data.d.bot <= 10
+          && request.resource.data.coins == resource.data.coins + 50;
+      }
+      function weekReward(p) {
+        return p >= 1000 ? 1000 : p >= 700 ? 500 : p >= 450 ? 300 : p >= 250 ? 200 : p >= 100 ? 100 : 0;
+      }
+      function newWeek() {
+        return changed().hasOnly(['rk', 'coins'])
+          && isThisWeek(request.resource.data.rk.week)
+          && request.resource.data.rk.week != resource.data.rk.week
+          && request.resource.data.rk == {'week': request.resource.data.rk.week, 'pts': 0}
+          && request.resource.data.coins == resource.data.coins + weekReward(resource.data.rk.pts);
+      }
+      // 主題圖鑑：每個主題 3 個階段，各領一次
+      function stageBefore() {
+        return resource.data.st.get(request.resource.data.stl, 0);
+      }
+      function claimSet() {
+        return changed().hasOnly(['st', 'stl', 'coins'])
+          && request.resource.data.stl.matches('s([0-9]|[12][0-9]|3[0-8])')
+          && request.resource.data.st.diff(resource.data.st).affectedKeys().hasOnly([request.resource.data.stl])
+          && request.resource.data.st[request.resource.data.stl] == stageBefore() + 1
+          && stageBefore() < 3
+          && request.resource.data.coins == resource.data.coins + [100, 200, 500][stageBefore()];
+      }
+      function title() {
+        return changed().hasOnly(['ti'])
+          && (request.resource.data.ti == '' || resource.data.st[request.resource.data.ti] == 3);
+      }
+    }
+
+    // 每週排行榜：分數必須等於自己存檔裡的分數
+    match /ranks/{week}/top/{uid} {
+      allow list: if signed() && request.query.limit <= 50;
+      allow get: if signed();
+      allow create, update: if own(uid)
+        && request.resource.data.keys().hasOnly(['nick', 'ti', 'pts', 'at'])
+        && request.resource.data.at == request.time
+        && request.resource.data.nick == get(userDoc(uid)).data.nick
+        && request.resource.data.ti == get(userDoc(uid)).data.ti
+        && request.resource.data.pts == get(userDoc(uid)).data.rk.pts
+        && week == string(get(userDoc(uid)).data.rk.week);
+    }
+
+    // 卡片背包：抽卡時 n 要等於累計抽卡數；合成時 f 加一、n 不變
+    match /bags/{uid} {
+      allow get: if own(uid);
+      allow create: if own(uid)
+        && request.resource.data.keys().hasOnly(['v', 'n', 'f'])
+        && request.resource.data.v == ''
+        && request.resource.data.n == 0
+        && request.resource.data.f == 0;
+      allow update: if own(uid)
+        && request.resource.data.keys().hasOnly(['v', 'n', 'f'])
+        && request.resource.data.v is string
+        && request.resource.data.v.size() < 900000
+        && (bagDraw(uid) || bagFuse());
+
+      function bagDraw(uid) {
+        return request.resource.data.n == resource.data.n + 10
+          && request.resource.data.f == resource.data.f
+          && request.resource.data.n == getAfter(userDoc(uid)).data.pulls;
+      }
+      function bagFuse() {
+        return request.resource.data.n == resource.data.n
+          && request.resource.data.f == resource.data.f + 1
+          && request.resource.data.v.size() <= resource.data.v.size() + 4;
+      }
+    }
+
+    match /queue/{uid} {
+      allow read: if signed();
+      allow delete: if own(uid);
+      allow create, update: if own(uid)
+        && request.resource.data.keys().hasOnly(['nick', 'power', 'els', 'ti', 'room', 'match', 'at'])
+        && request.resource.data.match == ''
+        && request.resource.data.at == request.time
+        && request.resource.data.power is int
+        && request.resource.data.power > 0
+        && request.resource.data.power < 7000
+        && request.resource.data.els is string
+        && request.resource.data.els.size() == 5
+        && request.resource.data.room is string
+        && request.resource.data.room.size() <= 8
+        && request.resource.data.ti == get(userDoc(uid)).data.ti
+        && request.resource.data.nick == get(userDoc(uid)).data.nick;
+      // 別人配對到你：只能填入剛建立、而且真的有你的那一場
+      allow update: if signed()
+        && request.auth.uid != uid
+        && changed().hasOnly(['match'])
+        && resource.data.match == ''
+        && !exists(matchDoc(request.resource.data.match))
+        && getAfter(matchDoc(request.resource.data.match)).data.p == [request.auth.uid, uid];
+    }
+
+    match /matches/{mid} {
+      function mine() {
+        return get(/databases/$(db)/documents/queue/$(request.auth.uid)).data;
+      }
+      function his() {
+        return get(/databases/$(db)/documents/queue/$(request.resource.data.p[1])).data;
+      }
+      function inMatch() {
+        return signed() && request.auth.uid in get(matchDoc(mid)).data.p;
+      }
+      allow get: if signed() && request.auth.uid in resource.data.p;
+      allow create: if signed()
+        && request.resource.data.keys().hasOnly(['p', 'nick', 'w0', 'w1', 'e0', 'e1', 't0', 't1', 'fr', 'at'])
+        && request.resource.data.p.size() == 2
+        && request.resource.data.p[0] == request.auth.uid
+        && request.resource.data.p[1] != request.auth.uid
+        && request.resource.data.at == request.time
+        && request.resource.data.nick == [mine().nick, his().nick]
+        && request.resource.data.w0 == mine().power
+        && request.resource.data.w1 == his().power
+        && request.resource.data.e0 == mine().els
+        && request.resource.data.e1 == his().els
+        && request.resource.data.t0 == mine().ti
+        && request.resource.data.t1 == his().ti
+        && request.resource.data.fr == (his().room != '')
+        && mine().room == (his().room == '' ? '' : 'j' + his().room)
+        && getAfter(/databases/$(db)/documents/queue/$(request.resource.data.p[1])).data.match == mid;
+
+      match /joined/{uid} {
+        allow get: if own(uid);
+        allow create: if own(uid) && inMatch();
+      }
+      // 出牌：自己先出了，才看得到對手這回合出什麼
+      match /moves/{id} {
+        allow get: if inMatch()
+          && (id.split('_')[1] == request.auth.uid
+            || exists(/databases/$(db)/documents/matches/$(mid)/moves/$(id.split('_')[0] + '_' + request.auth.uid)));
+        allow create: if inMatch()
+          && request.resource.data.keys().hasOnly(['r', 'k', 's', 'h', 'at'])
+          && request.resource.data.r is int
+          && request.resource.data.r >= 0
+          && request.resource.data.k is int
+          && request.resource.data.k >= 0
+          && request.resource.data.k < 35392
+          && request.resource.data.h is string
+          && request.resource.data.h.size() <= 5
+          && request.resource.data.s in [0, 1, 2]
+          && request.resource.data.at == request.time
+          && id == string(request.resource.data.r) + '_' + request.auth.uid;
+      }
+      match /results/{uid} {
+        allow get: if inMatch();
+        allow create: if own(uid) && inMatch()
+          && request.resource.data.keys().hasOnly(['win', 'at'])
+          && request.resource.data.at == request.time
+          && (request.resource.data.win == '' || request.resource.data.win in get(matchDoc(mid)).data.p);
+      }
+    }
+  }
+}
