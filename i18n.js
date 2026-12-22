@@ -188,7 +188,10 @@ const D=`
 關於卡池|About the Cards|カードについて|카드 정보
 # 種常態卡加 # 種節慶卡：|# regular cards plus # festival cards:|通常カード#種＋祭りカード#種：|일반 카드 #종 + 축제 카드 #종:
 景點與鄉鎮資料取自交通部觀光署「景點－觀光資訊資料庫」，古蹟資料取自文化部文化資產局，依政府資料開放授權條款使用。|Place data: Taiwan Tourism Administration open data. Monument data: Bureau of Cultural Heritage, Ministry of Culture. Both under the Open Government Data License.|観光地データは台湾交通部観光署、古跡データは文化部文化資産局のオープンデータを利用しています。|관광지 정보는 타이완 관광서, 고적 정보는 문화부 문화자산국의 공공데이터를 사용했어요.
-# 張古蹟與景點卡使用真實照片，照片來自文化部文化資產局開放資料，點開卡片會標示來源。其他卡面為本遊戲繪製的插圖；名稱中的品牌屬於各自所有人。|# monument and landmark cards use real photos from the Bureau of Cultural Heritage's open data, credited when you open a card. The rest are illustrations made for this game. Brand names belong to their owners.|古跡・名所の#枚は文化資産局のオープンデータの実写真で、カードを開くと出典が出ます。その他は本作のイラストです。ブランド名は各所有者に帰属します。|고적·명소 카드 #장은 문화자산국 공공데이터의 실제 사진이며, 카드를 열면 출처가 보여요. 나머지는 이 게임의 일러스트예요. 브랜드 이름은 각 소유자의 것입니다.
+# 張卡使用真實照片，來自文化部文化資產局與交通部觀光署的開放資料，以及維基共享資源的自由授權照片。照片經過裁切，點開卡片會標示作者與授權；同名特產共用照片。其他卡面為本遊戲繪製的插圖；名稱中的品牌屬於各自所有人。|# cards use real photos from open data by the Bureau of Cultural Heritage and the Taiwan Tourism Administration, plus freely licensed photos on Wikimedia Commons. Photos are cropped; open a card to see its author and license. Same-name specialties share a photo. The rest are illustrations made for this game. Brand names belong to their owners.|#枚のカードは実写真です。文化資産局と観光署のオープンデータ、ウィキメディア・コモンズの自由利用写真を切り抜いて使用し、作者とライセンスはカードを開くと表示されます。同名の特産は写真を共用しています。その他は本作のイラストです。ブランド名は各所有者に帰属します。|카드 #장은 실제 사진이에요. 문화자산국과 관광서의 공공데이터, 위키미디어 공용의 자유 이용 사진을 잘라 사용했고, 카드를 열면 저작자와 라이선스가 보여요. 같은 이름의 특산물은 사진을 함께 써요. 나머지는 이 게임의 일러스트예요. 브랜드 이름은 각 소유자의 것입니다.
+照片|Photo|写真|사진
+交通部觀光署|Taiwan Tourism Administration|台湾交通部観光署|타이완 관광서
+維基共享資源|Wikimedia Commons|ウィキメディア・コモンズ|위키미디어 공용
 照片：{}|Photo: {}|写真：{}|사진: {}
 文化部文化資產局|Bureau of Cultural Heritage, Taiwan|台湾文化部文化資産局|타이완 문화부 문화자산국
 {}屬性|{}|{}属性|{} 속성
