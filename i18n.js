@@ -188,8 +188,27 @@ const D=`
 關於卡池|About the Cards|カードについて|카드 정보
 # 種常態卡加 # 種節慶卡：|# regular cards plus # festival cards:|通常カード#種＋祭りカード#種：|일반 카드 #종 + 축제 카드 #종:
 景點與鄉鎮資料取自交通部觀光署「景點－觀光資訊資料庫」，古蹟資料取自文化部文化資產局，依政府資料開放授權條款使用。|Place data: Taiwan Tourism Administration open data. Monument data: Bureau of Cultural Heritage, Ministry of Culture. Both under the Open Government Data License.|観光地データは台湾交通部観光署、古跡データは文化部文化資産局のオープンデータを利用しています。|관광지 정보는 타이완 관광서, 고적 정보는 문화부 문화자산국의 공공데이터를 사용했어요.
-# 張卡使用真實照片，來自文化部文化資產局與交通部觀光署的開放資料，以及維基共享資源的自由授權照片。照片經過裁切，點開卡片會標示作者與授權；同名特產共用照片。其他卡面為本遊戲繪製的插圖；名稱中的品牌屬於各自所有人。|# cards use real photos from open data by the Bureau of Cultural Heritage and the Taiwan Tourism Administration, plus freely licensed photos on Wikimedia Commons. Photos are cropped; open a card to see its author and license. Same-name specialties share a photo. The rest are illustrations made for this game. Brand names belong to their owners.|#枚のカードは実写真です。文化資産局と観光署のオープンデータ、ウィキメディア・コモンズの自由利用写真を切り抜いて使用し、作者とライセンスはカードを開くと表示されます。同名の特産は写真を共用しています。その他は本作のイラストです。ブランド名は各所有者に帰属します。|카드 #장은 실제 사진이에요. 문화자산국과 관광서의 공공데이터, 위키미디어 공용의 자유 이용 사진을 잘라 사용했고, 카드를 열면 저작자와 라이선스가 보여요. 같은 이름의 특산물은 사진을 함께 써요. 나머지는 이 게임의 일러스트예요. 브랜드 이름은 각 소유자의 것입니다.
+# 張卡使用真實照片，來自文化部文化資產局、交通部觀光署、各縣市政府與國家風景區管理處的開放資料，以及維基共享資源的自由授權照片。照片經過裁切，點開卡片會標示作者與授權；同名特產共用照片。其他卡面為本遊戲繪製的插圖；名稱中的品牌屬於各自所有人。|# cards use real photos from open data by the Bureau of Cultural Heritage, the Taiwan Tourism Administration, local governments and national scenic areas, plus freely licensed photos on Wikimedia Commons. Photos are cropped; open a card to see its author and license. Same-name specialties share a photo. The rest are illustrations made for this game. Brand names belong to their owners.|#枚のカードは実写真です。文化資産局・観光署・各県市政府・国家風景区管理処のオープンデータ、ウィキメディア・コモンズの自由利用写真を切り抜いて使用し、作者とライセンスはカードを開くと表示されます。同名の特産は写真を共用しています。その他は本作のイラストです。ブランド名は各所有者に帰属します。|카드 #장은 실제 사진이에요. 문화자산국, 관광서, 지방정부, 국가풍경구의 공공데이터, 위키미디어 공용의 자유 이용 사진을 잘라 사용했고, 카드를 열면 저작자와 라이선스가 보여요. 같은 이름의 특산물은 사진을 함께 써요. 나머지는 이 게임의 일러스트예요. 브랜드 이름은 각 소유자의 것입니다.
 照片|Photo|写真|사진
+彰化縣政府|Changhua County Government|彰化県政府|장화현 정부
+花蓮縣政府|Hualien County Government|花蓮県政府|화롄현 정부
+基隆市政府|Keelung City Government|基隆市政府|지룽시 정부
+臺中市政府|Taichung City Government|台中市政府|타이중시 정부
+桃園市政府|Taoyuan City Government|桃園市政府|타오위안시 정부
+嘉義市政府|Chiayi City Government|嘉義市政府|자이시 정부
+臺東縣政府|Taitung County Government|台東県政府|타이둥현 정부
+宜蘭縣政府|Yilan County Government|宜蘭県政府|이란현 정부
+南投縣政府|Nantou County Government|南投県政府|난터우현 정부
+林業及自然保育署|Forestry and Nature Conservation Agency|林業・自然保育署|임업·자연보육서
+日月潭國家風景區管理處|Sun Moon Lake National Scenic Area|日月潭国家風景区管理処|르웨탄 국가풍경구
+參山國家風景區管理處|Tri-Mountain National Scenic Area|参山国家風景区管理処|싼산 국가풍경구
+大鵬灣國家風景區管理處|Dapeng Bay National Scenic Area|大鵬湾国家風景区管理処|다펑완 국가풍경구
+北海岸及觀音山國家風景區管理處|North Coast and Guanyinshan National Scenic Area|北海岸・観音山国家風景区管理処|북해안·관인산 국가풍경구
+西拉雅國家風景區管理處|Siraya National Scenic Area|シラヤ国家風景区管理処|시라야 국가풍경구
+茂林國家風景區管理處|Maolin National Scenic Area|茂林国家風景区管理処|마오린 국가풍경구
+雲嘉南濱海國家風景區管理處|Southwest Coast National Scenic Area|雲嘉南浜海国家風景区管理処|윈자난 해안 국가풍경구
+花東縱谷國家風景區管理處|East Rift Valley National Scenic Area|花東縦谷国家風景区管理処|화둥 종곡 국가풍경구
+東北角及宜蘭海岸國家風景區管理處|Northeast and Yilan Coast National Scenic Area|東北角・宜蘭海岸国家風景区管理処|동북각·이란 해안 국가풍경구
 交通部觀光署|Taiwan Tourism Administration|台湾交通部観光署|타이완 관광서
 維基共享資源|Wikimedia Commons|ウィキメディア・コモンズ|위키미디어 공용
 照片：{}|Photo: {}|写真：{}|사진: {}
