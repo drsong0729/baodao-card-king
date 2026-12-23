@@ -20,12 +20,12 @@ window.makeFirebaseBackend=async(config,sdk)=>{
   async function load(){
     const s=await F.getDoc(U());if(!s.exists()){u=null;return}
     const t0=Date.now();await F.updateDoc(U(),{seen:F.serverTimestamp()});
-    const s2=await F.getDoc(U()),t1=Date.now();u=s2.data();offset=u.seen.toMillis()-(t0+t1)/2;
+    const s2=await F.getDoc(U()),t1=Date.now();u=s2.data();offset=u.seen.toMillis()-(t0+t1)/2;u=E.full(u);
     const b=await F.getDoc(D('bags',uid));bag=E.unpackBag(b.exists()?b.data().v:'');
     if(u.lastMatch&&u.lastMatch!==u.settled)settle(u.lastMatch).catch(()=>{});
   }
   /* 讀最新存檔 → 算出異動 → 寫回，全部在同一個交易裡 */
-  async function act(f,also){let out;await F.runTransaction(db,async t=>{const x=(await t.get(U())).data(),r=f(x);out=r.out;if(also)also(t,r);if(Object.keys(r.p).length)t.update(U(),r.p);u={...x,...r.p}});return out}
+  async function act(f,also){let out;await F.runTransaction(db,async t=>{const x=E.full((await t.get(U())).data()),r=f(x);out=r.out;if(also)await also(t,r,x);if(Object.keys(r.p).length)t.update(U(),r.p);u={...x,...r.p}});return out}
   async function spend(matchId){ // 扣 2 杯珍奶；配對賽同時登記「我進了這一場」，同一場不能進兩次
     await act(x=>{const r=E.ACT.tea(x,now());if(matchId)r.p.lastMatch=matchId;return r},t=>{if(matchId)t.set(D('matches',matchId,'joined',uid),{at:F.serverTimestamp()})});
   }
@@ -45,10 +45,19 @@ window.makeFirebaseBackend=async(config,sdk)=>{
     if(!m.fr)await post();
     return{coins:coins||0,rank:!m.fr};
   }
-  const keys=()=>Object.keys(bag).map(Number);
+  const keys=()=>Object.keys(bag).map(Number),favs=()=>E.favOf(u,bag);
+  /* 影子：把自己的一部分卡公開，讓別人隨時挑戰。最多 10 分鐘更新一次 */
+  let shared=0;
+  async function shareGhost(force){
+    if(!u||keys().length<9||(!force&&Date.now()-shared<600000))return;shared=Date.now();
+    const f=favs(),rest=keys().filter(k=>!f.includes(k));while(rest.length>40-f.length)rest.splice(Math.floor(E.rnd()*rest.length),1);
+    const v=[...f,...rest];await F.setDoc(D('ghosts',uid),{nick:u.nick,ti:u.ti,nb:u.nb,v:E.packBag(Object.fromEntries(v.map(k=>[k,1]))),at:F.serverTimestamp()}).catch(()=>{});
+  }
+  const ghost=(id,d)=>{const v=Object.keys(E.unpackBag(d.v)).map(Number).filter(k=>E.legal({used:new Set(),opEls:'金木水火土'},{k,s:0}));return{id,nick:d.nick,ti:d.ti,nb:d.nb,keys:v,pw:E.might(v)}};
+  const teams=async w=>(await F.getDocs(F.query(F.collection(db,'teams',String(w),'c'),F.limit(22)))).docs.map(d=>({ct:+d.id,pts:d.data().pts})).sort((a,b)=>b.pts-a.pts);
   function session(mid,m,pile){ // 每個人的手牌只在自己的瀏覽器；對手只看得到屬性，打出來才知道是哪張
     const me=m.p.indexOf(uid),op=m.p[1-me];
-    return{kind:m.fr?'friend':'pvp',nicks:[m.nick[me],m.nick[1-me]],titles:[E.titleOf(m['t'+me]),E.titleOf(m['t'+(1-me)])],pile,hp:E.hpFor(m.w0,m.w1),opEls:m['e'+(1-me)],
+    return{kind:m.fr?'friend':'pvp',nicks:[m.nick[me],m.nick[1-me]],titles:[E.titleOf(m['t'+me]),E.titleOf(m['t'+(1-me)])],pile,rule:{},hp:[E.hpFor(m.w0,m.w1),E.hpFor(m.w0,m.w1)],opEls:m['e'+(1-me)],
       async exchange(r,mv){
         await F.setDoc(D('matches',mid,'moves',r+'_'+uid),{r,k:mv.k,s:mv.s,h:mv.h,at:F.serverTimestamp()});
         return new Promise(res=>{let un=()=>{};const to=setTimeout(()=>{un();res(null)},C.WAIT_SEC*1000);
@@ -61,7 +70,7 @@ window.makeFirebaseBackend=async(config,sdk)=>{
   }
   async function tryPair(power,pile,room){
     const q=await F.getDocs(F.query(F.collection(db,'queue'),F.where('match','==',''),F.where('room','==',room),F.limit(30)));
-    const list=q.docs.map(d=>({id:d.id,...d.data()})).filter(d=>d.id!==uid&&d.at&&now()-d.at.toMillis()<30000).sort((a,b)=>Math.abs(a.power-power)-Math.abs(b.power-power)).slice(0,3);
+    const list=q.docs.map(d=>({id:d.id,...d.data()})).filter(d=>d.id!==uid&&d.v===2&&d.at&&now()-d.at.toMillis()<30000).sort((a,b)=>Math.abs(a.power-power)-Math.abs(b.power-power)).slice(0,3);
     for(const o of list){
       const mref=F.doc(F.collection(db,'matches'));
       const m=await F.runTransaction(db,async t=>{
@@ -91,7 +100,7 @@ window.makeFirebaseBackend=async(config,sdk)=>{
     user:()=>u,bag:()=>bag,
     draw:wrap(async()=>{
       let got;await F.runTransaction(db,async t=>{
-        const x=(await t.get(U())).data(),bd=(await t.get(D('bags',uid))).data(),b=E.unpackBag(bd.v),r=E.ACT.draw(x,now());got=r.out;
+        const x=E.full((await t.get(U())).data()),bd=(await t.get(D('bags',uid))).data(),b=E.unpackBag(bd.v),r=E.ACT.draw(x,now());got=r.out;
         got.forEach(k=>b[k]=(b[k]||0)+1);t.update(U(),r.p);t.set(D('bags',uid),{v:E.packBag(b),n:r.p.pulls,f:bd.f});u={...x,...r.p};bag=b;
       });return got}),
     fuse:wrap(async(ks,set)=>{
@@ -102,13 +111,30 @@ window.makeFirebaseBackend=async(config,sdk)=>{
     claimSet:wrap(id=>act(x=>E.ACT.set(x,bag,id))),
     title:wrap(id=>act(x=>E.ACT.title(x,id))),
     board:wrap(async()=>{const q=await F.getDocs(F.query(F.collection(db,'ranks',String(E.weekNo(now())),'top'),F.orderBy('pts','desc'),F.limit(50)));return q.docs.map(d=>({id:d.id,me:d.id===uid,...d.data()}))}),
-    practice:wrap(async()=>{await spend(null);return E.aiSession('ai',u.nick,'柑仔店老闆',keys(),async()=>({coins:0}))}),
+    star:wrap(async(k,ks)=>{
+      let got;await F.runTransaction(db,async t=>{const bd=(await t.get(D('bags',uid))).data(),r=E.starUp(E.unpackBag(bd.v),k,ks);got=r.got;t.set(D('bags',uid),{v:E.packBag(r.bag),n:bd.n,f:bd.f+1});bag=r.bag});return got}),
+    sign:wrap(()=>act(x=>E.ACT.sign(x,now()))),
+    stage:wrap((i,star)=>act(x=>E.ACT.stage(x,i,star))),
+    night:wrap((won,coins)=>act(x=>E.ACT.night(x,now(),won,coins))),
+    puzzle:wrap(coins=>act(x=>E.ACT.puzzle(x,now(),coins))),
+    fav:wrap(async ks=>{await act(x=>E.ACT.fav(x,ks));shareGhost(true)}),
+    teamPick:wrap(ct=>act(x=>E.ACT.teamPick(x,now(),ct))),
+    team:wrap(n=>act(x=>E.ACT.team(x,now(),n),async(t,r)=>{if(!r.out)return;const d=D('teams',String(r.p.tw.week),'c',String(r.p.tw.ct)),o=await t.get(d);t.set(d,{pts:(o.exists()?o.data().pts:0)+r.out})})),
+    /* 換週：看上週自己的縣市第幾名，領完獎再開始新的一週 */
+    teamWeek:wrap(async()=>{const o=u.tw;if(o.ct<0||o.week===E.weekNo(now()))return null;const L=o.pts>=E.TEAM.min?await teams(o.week):[],rank=L.findIndex(x=>x.ct===o.ct);const coins=await act(x=>x.tw.week===o.week?E.ACT.teamWeek(x,now(),rank):{p:{},out:0});return o.pts?{rank,coins,ct:o.ct,pts:o.pts}:null}),
+    teamBoard:wrap(()=>teams(E.weekNo(now()))),
+    ghosts:wrap(async()=>{const q=await F.getDocs(F.query(F.collection(db,'ghosts'),F.orderBy('at','desc'),F.limit(20)));return q.docs.filter(d=>d.id!==uid).map(d=>ghost(d.id,d.data())).filter(g=>g.keys.length>=5)}),
+    ghostOf:wrap(async nick=>{const n=await F.getDoc(D('nicknames',nick.toLowerCase()));if(!n.exists())throw Error('找不到這個暱稱');if(n.data().uid===uid)throw Error('這是你自己');const g=await F.getDoc(D('ghosts',n.data().uid));if(!g.exists())throw Error('他還沒有影子，請他上線一次');return ghost(g.id||n.data().uid,g.data())}),
+    shareGhost:()=>shareGhost(false),
+    tea:wrap(()=>spend(null)),
+    botWin:wrap(()=>act(x=>E.ACT.bot(x,now()))),
+    practice:wrap(async()=>{await spend(null);return E.aiSession({kind:'ai',nick:u.nick,opp:'柑仔店老闆',keys:keys(),fav:favs()})}),
     match:wrap(async(onStatus,room='')=>{
       const my=++ticket;
       if(E.teaNow(u,now())<C.TEA_COST)throw Error('珍奶不夠了，整點會補滿 100 杯');
       if(u.lastMatch&&u.lastMatch!==u.settled){onStatus('正在結算上一場');await settle(u.lastMatch).catch(()=>{})}
       const host=room.startsWith('+'),code=room.replace('+','');
-      const power=E.power(keys()),pile=E.makePile(keys()),put=()=>F.setDoc(D('queue',uid),{nick:u.nick,power,els:pile.els(),ti:u.ti,room:host?code:code?'j'+code:'',match:'',at:F.serverTimestamp()});
+      const power=E.might(keys(),favs()),pile=E.makePile(keys(),favs()),put=()=>F.setDoc(D('queue',uid),{nick:u.nick,power,els:pile.els(),ti:u.ti,room:host?code:code?'j'+code:'',match:'',v:2,at:F.serverTimestamp()});
       onStatus(host?'等朋友加入':code?'正在找這個房間':'正在找對手');await put();const t0=now();
       /* 安全離開排隊：如果剛好被配到，就不離開 */
       const quit=()=>F.runTransaction(db,async t=>{const q=await t.get(D('queue',uid));if(q.exists()&&q.data().match)return false;t.delete(D('queue',uid));return true}).catch(()=>false);
@@ -121,7 +147,7 @@ window.makeFirebaseBackend=async(config,sdk)=>{
           if(hit)break;
           if(code&&!host&&now()-t0>12000){await quit();throw Error('找不到這個房號，請朋友確認房間還開著')}
           if(!code&&now()-t0>C.BOT_WAIT*1000&&await quit()){ // 沒人在線上：改由電腦補位
-            await spend(null);return E.aiSession('bot',u.nick,'補位阿伯（電腦）',keys(),async win=>({coins:win===0?await act(x=>E.ACT.bot(x,now())):0,bot:true}))}
+            await spend(null);return E.aiSession({kind:'bot',nick:u.nick,opp:'補位阿伯（電腦）',keys:keys(),fav:favs(),lv:.3,finish:async win=>({coins:win===0?await act(x=>E.ACT.bot(x,now())):0,bot:true})})}
           if(i%5===4)await F.runTransaction(db,async t=>{const q=await t.get(D('queue',uid));if(q.exists()&&!q.data().match)t.update(D('queue',uid),{at:F.serverTimestamp()})}).catch(()=>{});
           await Promise.race([seen,wait(2500+E.rnd()*1500)]);
         }

@@ -105,7 +105,7 @@ const D=`
 手機長按圖片、電腦按右鍵，就能存圖或複製。|Long-press on a phone or right-click on a computer to save or copy.|スマホは長押し、PCは右クリックで保存・コピーできます。|휴대폰은 길게 누르고, 컴퓨터는 우클릭해 저장하거나 복사하세요.
 傳給朋友|Send to a friend|友だちに送る|친구에게 보내기
 下載圖片|Download image|画像をダウンロード|이미지 다운로드
-鎮店之寶|Your Best Cards|お店の宝|대표 카드
+鎮店之寶|Star Picks|看板カード|간판 카드
 櫃子還空著，先去戳 # 張免費卡|Your shelf is empty. Grab # free cards!|棚は空っぽ。まず無料の#枚を引こう|진열대가 비었어요. 무료 카드 #장부터!
 卡堆 # 張，平均戰力 #|# cards in deck, average power #|デッキ#枚、平均戦力#|카드 더미 #장, 평균 전투력 #
 開戰時會從你所有的卡隨機發 # 張，打一張補一張。|You are dealt # random cards from all you own. Play one, draw one.|所持カードからランダムで#枚配られ、1枚出すと1枚補充。|가진 카드 중 무작위 #장을 받고, 한 장 내면 한 장 채워요.
@@ -351,7 +351,7 @@ const D=`
 暱稱至少 # 個字|At least # characters|#文字以上にしてください|최소 #자예요
 有卡片已經不在背包裡|Some cards are no longer in your bag|所持していないカードがあります|가방에 없는 카드가 있어요
 珍奶不夠了，整點會補滿 # 杯|Out of bubble tea. Refills to # on the hour.|タピオカ不足です。毎時0分に#杯まで補充。|버블티가 부족해요. 정각에 #잔으로 채워져요.
-要先集滿這個主題|Complete this collection first|先にこの図鑑を完成させてください|먼저 이 테마를 완성하세요
+要先集滿這個主題|Complete this set first|先にこのテーマを集めてください|먼저 이 테마를 완성하세요
 這個主題現在不能指定|That theme isn't available now|今はこのテーマを選べません|지금은 이 테마를 고를 수 없어요
 這個任務還不能領|This quest isn't finished yet|まだ受け取れません|아직 받을 수 없는 퀘스트예요
 還沒收集到這個階段|You haven't reached this stage yet|まだこの段階に達していません|아직 이 단계에 도달하지 못했어요
@@ -466,6 +466,309 @@ const D=`
 守|DEF|守|방
 {}，{}，{}屬性，攻擊#，防禦#|{}, {}, {}, attack #, defense #|{}、{}、{}属性、攻撃#、防御#|{}, {}, {} 속성, 공격 #, 방어 #
 {} 的{}|{}'s {}|{}の{}|{}의 {}
+挑戰|Play|挑戦|도전
+吃飽|Full Belly|満腹|든든함
+出牌後回復血量，等於這張卡防禦力的 #%|After playing, heal #% of this card's DEF|出した後、このカードの防御の#%ぶんHP回復|낸 뒤 이 카드 방어력의 #%만큼 체력 회복
+提神|Pick-Me-Up|シャキッと|정신 번쩍
+下一張卡的攻擊力 +#%|Your next card gets ATK +#%|次のカードの攻撃力+#%|다음 카드 공격력 +#%
+產地直送|Farm Fresh|産地直送|산지 직송
+攻擊力 +#%|ATK +#%|攻撃力+#%|공격력 +#%
+順手|Handy|お手軽|손에 착
+攻擊力 +#%，被對手的屬性剋制時，攻擊力不會變低|ATK +#%, and no ATK loss when your element is countered|攻撃力+#%。属性で不利でも攻撃力が下がらない|공격력 +#%, 속성이 불리해도 공격력이 줄지 않음
+美景|Fine View|絶景|절경
+受到的傷害 −#%|Damage taken −#%|受けるダメージ−#%|받는 피해 −#%
+百年不倒|Unshaken|百年不倒|백년 불변
+防禦力 +#%|DEF +#%|防御力+#%|방어력 +#%
+靠山|Bedrock|後ろ盾|든든한 산
+防禦力 +#%，防守時把受到傷害的 #% 還給對手|DEF +#%. When guarding, return #% of damage taken|防御力+#%。防御時、受けたダメージの#%を返す|방어력 +#%, 방어 시 받은 피해의 #%를 되돌려 줌
+禁止打擾|Do Not Disturb|お静かに|방해 금지
+讓對手這張卡的技能失效，防禦力 +#%|Cancels the opposing card's skill, DEF +#%|相手のこのカードのスキルを無効化、防御力+#%|상대 카드의 스킬을 무효화, 방어력 +#%
+鄉親|Neighbors|ご近所さん|동네 사람
+攻擊力 +#%，同鄉連線的加成變成 # 倍|ATK +#%, Hometown Link bonus ×#|攻撃力+#%、同郷コンボの効果が#倍|공격력 +#%, 동향 연계 보너스 #배
+有拜有保佑|Blessed|ご加護|신령의 가호
+血量剩一半以下時，攻擊力 +#%|At half HP or less, ATK +#%|HPが半分以下のとき攻撃力+#%|체력이 절반 이하면 공격력 +#%
+上頭條|Headline|トップ記事|헤드라인
+奇襲時，攻擊力 +#%|When ambushing, ATK +#%|奇襲のとき攻撃力+#%|기습일 때 공격력 +#%
+暴走|Gone Wild|暴走|폭주
+攻擊力隨機變成 # 到 # 倍|ATK randomly becomes ×# to ×#|攻撃力がランダムで#〜#倍になる|공격력이 무작위로 #~#배가 됨
+過節|Holiday|お祭り気分|명절 기분
+攻擊力 +#%，並回復血量，等於防禦力的 #%|ATK +#%, and heal #% of DEF|攻撃力+#%、防御の#%ぶんHP回復|공격력 +#%, 방어력의 #%만큼 체력 회복
+觸發同鄉連線 # 次|Trigger Hometown Link # times|同郷コンボを#回発動|동향 연계 #번 발동
+夜市不歸路打贏 # 攤|Beat # stalls in Night Market Run|夜市サバイバルで#屋台に勝つ|야시장 서바이벌에서 #판 승리
+{}屬性的攻擊力 +#%|{} cards: ATK +#%|{}属性の攻撃力+#%|{} 속성 공격력 +#%
+{}的攻擊力 +#%|{}: ATK +#%|{}の攻撃力+#%|{} 공격력 +#%
+{}卡的攻擊力 +#%|{} cards: ATK +#%|{}カードの攻撃力+#%|{} 카드 공격력 +#%
+每回合雙方各失去 #% 血量|Both sides lose #% HP each round|毎ラウンド両者ともHPを#%失う|매 라운드 양쪽 모두 체력 #% 감소
+同鄉連線的加成變成 # 倍|Hometown Link bonus ×#|同郷コンボの効果が#倍|동향 연계 보너스 #배
+關主每回合回復 #% 血量|The boss heals #% HP each round|ボスは毎ラウンドHPを#%回復|보스가 매 라운드 체력 #% 회복
+關主的血量 +#%|Boss HP +#%|ボスのHP+#%|보스 체력 +#%
+關主的攻擊力 +#%|Boss ATK +#%|ボスの攻撃力+#%|보스 공격력 +#%
+關主的防禦力 +#%|Boss DEF +#%|ボスの防御力+#%|보스 방어력 +#%
+# 回合內沒打倒關主就算輸|You lose if the boss stands after # rounds|#ラウンド以内に倒せないと負け|#라운드 안에 못 이기면 패배
+雙方的卡片技能都失效|All card skills are disabled|両者のカードスキルが無効|양쪽 카드 스킬 모두 무효
+關主會摸清你常用的戰術|The boss learns your favorite tactics|ボスがあなたの得意な戦術を読んでくる|보스가 자주 쓰는 전술을 읽어냄
+雙方的技能效果變成 # 倍|All skill effects ×#|両者のスキル効果が#倍|양쪽 스킬 효과 #배
+雨傘大隊長|Captain Umbrella|雨傘大隊長|우산 대장
+捷運站長|Metro Stationmaster|MRTの駅長|지하철 역장
+天燈師傅|Sky Lantern Master|ランタン職人|천등 장인
+埤塘守門員|Pond Keeper|ため池の番人|저수지 지킴이
+擂茶阿婆|Lei Cha Granny|擂茶おばあちゃん|레이차 할머니
+九降風先生|Mr. Autumn Gale|九降風さん|가을바람 선생
+草莓園主|Strawberry Farmer|いちご園の主|딸기밭 주인
+糕餅掌櫃|Pastry Shopkeeper|菓子屋の番頭|과자점 주인장
+肉圓老闆娘|Meatball Boss Lady|肉圓屋の女将|러우위안 사장님
+茶山達人|Tea Hill Expert|茶山の達人|차밭 달인
+布袋戲班主|Puppet Troupe Head|布袋劇の座長|인형극 단장
+火雞肉飯頭手|Turkey Rice Chef|七面鳥飯の料理長|칠면조덮밥 주방장
+阿里山站長|Alishan Stationmaster|阿里山の駅長|아리산 역장
+府城總舖師|Tainan Banquet Chef|台南の宴席料理長|타이난 잔치 요리사
+港都船長|Harbor Captain|港町の船長|항구 선장
+黑鮪魚漁夫|Bluefin Fisherman|クロマグロ漁師|참다랑어 어부
+熱氣球駕駛|Balloon Pilot|熱気球パイロット|열기구 조종사
+太魯閣嚮導|Taroko Guide|タロコの案内人|타이루거 가이드
+三星蔥農|Sanxing Scallion Farmer|三星ネギ農家|싼싱 파 농부
+仙人掌冰頭家|Cactus Ice Boss|サボテンアイス屋の主|선인장 아이스크림 사장
+坑道守衛|Tunnel Guard|坑道の衛兵|갱도 수비대
+風獅爺|Wind Lion God|風獅爺|풍사야
+大火快炒|High Heat|強火で一気に|센 불 볶음
+加厚鐵板|Thick Griddle|厚い鉄板|두꺼운 철판
+帆布雨棚|Canvas Awning|テントの屋根|천막 지붕
+來碗熱湯|Hot Soup|熱いスープ|뜨끈한 국물
+馬上回復 #% 血量|Heal #% HP now|すぐにHPを#%回復|즉시 체력 #% 회복
+加大份量|Supersize|大盛り|곱빼기
+血量上限 +#%，並回復同樣的量|Max HP +#%, and heal that much|最大HP+#%、同じ量を回復|최대 체력 +#%, 같은 양 회복
+插上大吸管|Big Straw|極太ストロー|왕빨대
+造成傷害的 #% 變成回血|Heal #% of damage dealt|与えたダメージの#%を回復|준 피해의 #%만큼 회복
+免費續杯|Free Refill|おかわり無料|무료 리필
+每回合回復 #% 血量|Heal #% HP each round|毎ラウンドHPを#%回復|매 라운드 체력 #% 회복
+搶頭香|First in Line|一番乗り|첫 손님
+每攤第一回合攻擊力 +#%|First round of each stall: ATK +#%|各屋台の1ラウンド目、攻撃力+#%|판마다 첫 라운드 공격력 +#%
+大聲吆喝|Loud Pitch|呼び込み|호객 소리
+穩住攤位|Hold the Stall|屋台を守れ|자리 지키기
+鑽小巷|Back Alley|裏路地|골목길
+獨門醬料|Secret Sauce|秘伝のタレ|비법 소스
+卡片技能效果 +#%|Skill effects +#%|スキル効果+#%|스킬 효과 +#%
+老鄉相挺|Hometown Pals|同郷の絆|고향 친구
+同鄉連線的加成 +#%|Hometown Link bonus +#%|同郷コンボの効果+#%|동향 연계 보너스 +#%
+金字招牌|Golden Sign|金看板|금간판
+免洗筷|Chopsticks|割り箸|나무젓가락
+冰塊加滿|Extra Ice|氷たっぷり|얼음 가득
+炭火全開|Full Charcoal|炭火全開|숯불 활활
+陶鍋慢燉|Clay Pot|土鍋でじっくり|뚝배기 끓이기
+套圈圈阿姨|Ring Toss Auntie|輪投げおばさん|고리 던지기 아줌마
+射氣球少年|Balloon Dart Kid|風船ダーツ少年|풍선 다트 소년
+臭豆腐伯|Uncle Stinky Tofu|臭豆腐おじさん|취두부 아저씨
+撈魚小弟|Goldfish Boy|金魚すくいの少年|금붕어 뜨기 소년
+彈珠台高手|Pinball Ace|パチンコ名人|핀볼 고수
+地瓜球姐姐|Sweet Potato Ball Sis|さつまいもボールのお姉さん|고구마볼 누나
+牛排鐵板哥|Steak Griddle Guy|鉄板ステーキ兄さん|철판 스테이크 형
+木瓜牛奶嬸|Papaya Milk Aunt|パパイヤミルクおばさん|파파야우유 이모
+香腸骰子王|Sausage Dice King|ソーセージ賭けの王|소시지 주사위왕
+夜市管委會主委|Market Committee Chair|夜市管理委員長|야시장 관리위원장
+第 # 攤|Stall #|#軒目|#번째 판
+環島冠軍|Island Champion|一周チャンピオン|일주 챔피언
+夜市傳說|Night Market Legend|夜市の伝説|야시장의 전설
+全勤里長|Perfect Attendance Chief|皆勤の里長|개근 이장
+環島闖關全部過關|Clear every stage of Island Tour|島一周ツアーを全クリア|섬 일주 스테이지 전부 클리어
+累計簽到 # 天|Check in # days total|累計#日ログイン|누적 출석 #일
+今天已經簽到了|Already checked in today|今日はもう押しました|오늘은 이미 출석했어요
+今天的殘局已經解過了|Today's puzzle is already done|今日の問題は解答済みです|오늘의 퍼즐은 이미 풀었어요
+這週已經幫縣市加過分，下週一才能換|You already scored for a county this week. Switch on Monday.|今週はもう得点済み。変更は月曜から。|이번 주엔 이미 점수를 냈어요. 월요일부터 바꿀 수 있어요.
+已經是最高星數|Already at max stars|すでに最大の星です|이미 최고 별이에요
+材料還不夠|Not enough material|素材が足りません|재료가 부족해요
+找朋友的影子要在正式版才能用|Finding a friend's shadow needs the full version|友だちの影さがしは正式版で使えます|친구 그림자 찾기는 정식판에서 쓸 수 있어요
+找不到這個暱稱|No player with that name|その名前は見つかりません|그 닉네임을 찾을 수 없어요
+這是你自己|That's you|それはあなたです|본인이에요
+他還沒有影子，請他上線一次|No shadow yet. Ask them to log in once.|まだ影がありません。一度ログインしてもらってください。|아직 그림자가 없어요. 한 번 접속해 달라고 하세요.
+自動放入會先挑重複的，再挑最弱的。放進去的卡合成後會消失。鎮店之寶和升過星的卡不會出現在這裡。|Auto fill takes duplicates first, then the weakest. Cards used are gone for good. Star Picks and starred cards are not listed.|自動では重複、次に弱いカードから選びます。使ったカードはなくなります。看板カードと星つきカードは出ません。|자동 넣기는 중복, 약한 카드 순으로 골라요. 사용한 카드는 사라져요. 간판 카드와 별 단 카드는 나오지 않아요.
+上週縣市對抗結算|Last Week's County Battle|先週の県市対抗の結果|지난주 고향 대항전 결과
+{}第 # 名，你貢獻了 # 分|{} ranked #. You gave # pts.|{}は#位、あなたの貢献は#点|{} #위, 내 기여 #점
+這週再一起衝|Go again this week|今週もがんばろう|이번 주도 함께해요
+環島集章|Island Stamps|島一周スタンプ|섬 일주 도장
+累計簽到 # 天，今天已經蓋章了|# days total. Stamped today.|累計#日。今日は押しました|누적 #일. 오늘은 찍었어요
+累計簽到 # 天，今天已經蓋章了，第 # 圈|# days total. Stamped today. Lap #|累計#日。今日は押しました。#周目|누적 #일. 오늘은 찍었어요. #바퀴째
+今天是第 # 天|Today is day #|今日は#日目|오늘은 #일째
+今天是第 # 天，第 # 圈|Today is day #, lap #|今日は#日目、#周目|오늘은 #일째, #바퀴째
++# 抽|+# draws|+#回|+#뽑기
+每天的金幣越來越多，環島一圈後再往上加。漏簽只會晚一天到，不會歸零。|Coins grow every day, and again after each lap. Missing a day only delays you. It never resets.|コインは毎日増え、一周するとさらにアップ。休んでも遅れるだけで、リセットされません。|코인은 매일 늘고 한 바퀴 돌면 더 올라요. 빠져도 하루 늦어질 뿐 초기화되지 않아요.
+蓋章，領 # 金幣|Stamp for # coins|押して#コイン|도장 찍고 #코인 받기
+晚點再說|Later|あとで|나중에
+第 # 天，獲得 # 金幣和 # 張免費抽卡|Day #: # coins and # free draws|#日目：#コインと無料ガチャ#枚|#일째: #코인과 무료 뽑기 #장
+第 # 天，獲得 # 金幣|Day #: # coins|#日目：#コイン|#일째: #코인
+基隆|Keelung|基隆|지룽
+臺北|Taipei|台北|타이베이
+新北|New Taipei|新北|신베이
+桃園|Taoyuan|桃園|타오위안
+苗栗|Miaoli|苗栗|먀오리
+臺中|Taichung|台中|타이중
+彰化|Changhua|彰化|장화
+南投|Nantou|南投|난터우
+雲林|Yunlin|雲林|윈린
+臺南|Tainan|台南|타이난
+高雄|Kaohsiung|高雄|가오슝
+屏東|Pingtung|屏東|핑둥
+臺東|Taitung|台東|타이둥
+花蓮|Hualien|花蓮|화롄
+宜蘭|Yilan|宜蘭|이란
+澎湖|Penghu|澎湖|펑후
+連江|Lienchiang|連江|롄장
+金門|Kinmen|金門|진먼
+竹市|Hsinchu C.|竹市|신주시
+竹縣|Hsinchu Co.|竹県|신주현
+嘉市|Chiayi C.|嘉市|자이시
+嘉縣|Chiayi Co.|嘉県|자이현
+選一個縣市|Pick a county|県市を選ぶ|고향 선택
+縣市對抗賽|County Battle|県市対抗戦|고향 대항전
+選一個縣市代表出戰，每週一結算。|Pick a county to represent. Results every Monday.|代表する県市を選ぼう。毎週月曜に結果発表。|대표할 고향을 고르세요. 매주 월요일 결산.
+你代表{}，這週貢獻 # 分，今天 #／#|You represent {}. This week # pts, today #/#|{}代表。今週#点、今日#/#|{} 대표. 이번 주 #점, 오늘 #/#
+代表縣市（開始得分後，這週就不能換）|County (locked for the week once you score)|代表する県市（得点すると今週は変更不可）|대표 고향(점수를 내면 이번 주엔 변경 불가)
+配對獲勝 # 分、落敗 # 分，補位、影子、闖關獲勝和殘局、簽到各 # 分，夜市每攤 # 分。前三名縣市裡貢獻滿 # 分的人，各得 #、#、# 金幣。|Match win # pts, loss #. CPU, shadow or stage wins, puzzle and check-in # each, each night stall #. In the top three counties, players with # pts or more get #, # or # coins.|対戦の勝利#点、敗北#点。CPU・影・ステージの勝利、詰めカード、ログインは各#点、夜市は1軒#点。上位3県市で#点以上貢献した人に#、#、#コイン。|매칭 승리 #점, 패배 #점. 컴퓨터·그림자·스테이지 승리, 퍼즐, 출석은 각 #점, 야시장은 판마다 #점. 상위 세 고향에서 #점 이상 기여하면 #, #, #코인.
+各縣市排名要正式版才有，試玩版只會記錄你自己的分數。|County rankings need the full version. The trial only tracks your own points.|県市ランキングは正式版のみ。体験版は自分の点数だけ記録します。|고향 순위는 정식판에만 있어요. 체험판은 내 점수만 기록해요.
+這週還沒有縣市得分，第一分等你來拿。|No county has scored yet. Be the first.|今週はまだ得点なし。最初の1点を取ろう。|아직 점수를 낸 고향이 없어요. 첫 점수를 내 보세요.
+讀不到排名：{}|Couldn't load rankings: {}|ランキングを読み込めません：{}|순위를 불러올 수 없어요: {}
+這週代表{}出戰|Representing {} this week|今週は{}代表です|이번 주는 {} 대표예요
+卡堆 # 張，戰力 #|# cards, power #|カード#枚、戦力#|카드 #장, 전투력 #
+每場開局保證摸到一張有「寶」字的卡，其他隨機發。|You always open with one of the marked cards. The rest are random.|開始時、「寶」マークのカードが必ず1枚来ます。残りはランダム。|시작할 때 ★ 표시 카드가 반드시 한 장 나와요. 나머지는 무작위.
+寶|★|寶|★
+更換鎮店之寶|Change Star Picks|看板カードを変える|간판 카드 바꾸기
+每日簽到|Daily Check-in|毎日ログイン|매일 출석
+第 # 天完成|Day # done|#日目 完了|#일째 완료
+領 # 金幣|Get # coins|#コイン|#코인 받기
+每日殘局|Daily Puzzle|今日の詰めカード|오늘의 퍼즐
+今天解過了|Done today|今日は解答済み|오늘 완료
+最高 # 金幣|Up to # coins|最大#コイン|최대 #코인
+夜市不歸路|Night Market Run|夜市サバイバル|야시장 서바이벌
+今天 #／# 金幣|Today #/# coins|今日 #/#コイン|오늘 #/#코인
+環島闖關|Island Tour|島一周ツアー|섬 일주 도전
+#／# 關|#/# stages|#/#ステージ|#/# 스테이지
+排位與縣市對抗|Ranks & Counties|ランクと県市対抗|랭크·고향 대항전
+升星|Add Star|星アップ|별 올리기
+設為鎮店之寶|Set as Star Pick|看板カードにする|간판 카드로 설정
+取下鎮店之寶|Remove Star Pick|看板カードから外す|간판 카드 해제
+已設為鎮店之寶，開局有機會摸到|Set as a Star Pick|看板カードに設定しました|간판 카드로 설정했어요
+已取下|Removed|外しました|해제했어요
+最多 # 張，每場開局保證摸到其中一張。沒有自己選，就用戰力最高的 # 張。|Up to #. You always open with one of them. If you pick none, your # strongest are used.|最大#枚。開始時に必ず1枚来ます。選ばない場合は戦力の高い#枚になります。|최대 #장. 시작할 때 한 장이 반드시 나와요. 고르지 않으면 가장 강한 #장을 써요.
+點上面的卡取下，點下面的卡換上。想用的不在這裡，可以到卡冊點開那張卡設定。|Tap a card above to remove it, or below to add it. For other cards, open them in Cards.|上のカードをタップで外す、下をタップで追加。ほかのカードは図鑑から設定できます。|위 카드를 누르면 빼고, 아래를 누르면 넣어요. 다른 카드는 카드첩에서 설정하세요.
+完成|Done|完了|완료
+升到 # 星|Upgrade to +#|星#にする|별 #개로 올리기
+攻擊 # →|ATK # →|攻撃 # →|공격 # →
+防禦 # →|DEF # →|防御 # →|방어 # →
+材料 #／#|Material #/#|素材 #/#|재료 #/#
+等級越高的材料點數越多，同名的卡算 # 倍。用掉的卡會消失，鎮店之寶和升過星的卡不會列出來。|Higher tiers give more points, and the same card counts ×#. Used cards are gone. Star Picks and starred cards are not listed.|高ランクほど点数が高く、同じカードは#倍。使ったカードは消えます。看板カードと星つきは表示されません。|등급이 높을수록 점수가 크고 같은 카드는 #배. 쓴 카드는 사라져요. 간판·별 카드는 나오지 않아요.
+沒有可以當材料的卡。|No cards to use as material.|素材にできるカードがありません。|재료로 쓸 카드가 없어요.
+材料還不夠，先多抽一些卡|Not enough material. Draw more cards first.|素材が足りません。先にカードを引きましょう。|재료가 부족해요. 카드를 더 뽑아 보세요.
+升星成功！|Star added!|星アップ成功！|별 올리기 성공!
+現在是 # 星，攻守各多 #%|Now +#: ATK and DEF up #%|星#つ、攻守とも+#%|별 #개, 공격·방어 +#%
+繼續升星|Add another|さらに星アップ|계속 올리기
+同鄉連線|Hometown Link|同郷コンボ|동향 연계
+接著打{}的卡會同鄉連線|Next card from {} triggers Hometown Link|次に{}のカードで同郷コンボ|다음에 {} 카드를 내면 동향 연계
+技能失效|Skill cancelled|スキル無効|스킬 무효
+再挑戰一次|Challenge again|もう一度挑戦|다시 도전
+回影子清單|Back to shadows|影の一覧へ|그림자 목록으로
+今天還沒簽到，可以領 # 金幣|Not checked in yet: # coins waiting|今日はまだです。#コインもらえます|아직 출석 전이에요. #코인을 받을 수 있어요
+累計簽到 # 天，明天可以領 # 金幣|# days total. Tomorrow: # coins|累計#日。明日は#コイン|누적 #일. 내일은 #코인
+# 縣市各有一位關主和特殊規則。目前 #／# 關，#／# 顆星。|# counties, each with a boss and special rules. Now #/# stages, #/# stars.|#県市それぞれにボスと特別ルール。現在#/#ステージ、星#/#。|#개 고향마다 보스와 특별 규칙이 있어요. 현재 #/# 스테이지, 별 #/#.
+前往第 # 關|Go to stage #|ステージ#へ|#스테이지로
+挑戰三顆星|Go for three stars|星3つに挑戦|별 3개 도전
+血量不回滿，一攤一攤打下去，每贏一攤選一個強化。最高紀錄 # 攤，今天已領 #／# 金幣。|Your HP carries over from stall to stall. Pick a boost after each win. Best: # stalls. Today #/# coins.|HPは持ち越し。1軒勝つごとに強化を選びます。最高#軒、今日#/#コイン。|체력이 이어져요. 이길 때마다 강화를 하나 골라요. 최고 #판, 오늘 #/#코인.
+繼續第 # 攤|Continue at stall #|#軒目から続ける|#번째 판부터 계속
+開始擺攤|Start the run|はじめる|시작하기
+全台玩家今天面對同一副牌，只有一次機會。對手的牌全部攤開，看你怎麼解。|Everyone gets the same hand today, with one try. The opponent's plays are all shown. How will you solve it?|今日は全員が同じ手札で一発勝負。相手の手はすべて公開。どう解く？|오늘은 모두 같은 패로 단 한 번 도전해요. 상대 수는 전부 공개. 어떻게 풀까요?
+開始解題|Solve it|問題を解く|문제 풀기
+開打|Fight|対戦|대결
+影子對戰|Shadow Duel|影バトル|그림자 대전
+挑戰其他玩家的卡堆，由電腦代打，對方不用在線上。|Face other players' cards, played by the computer. They don't need to be online.|ほかのプレイヤーのカードにCPU操作で挑戦。相手がオフラインでもOK。|다른 플레이어의 카드에 도전해요. 컴퓨터가 대신 플레이해서 상대가 없어도 돼요.
+挑選對手|Pick an opponent|相手を選ぶ|상대 고르기
+至少要有 # 張不同的卡才能挑戰，先去抽卡吧。|You need at least # different cards. Draw some first.|#種類以上のカードが必要です。先にガチャへ。|서로 다른 카드가 #장 이상 필요해요. 먼저 뽑으러 가요.
+挑戰稱號|Challenge titles|チャレンジ称号|도전 칭호
+# 顆星|# stars|星#つ|별 #개
+從基隆出發繞一圈，再跳島到金門。每拿到一顆新的星，領 # 金幣。|Start in Keelung, circle the island, then hop to Kinmen. Each new star pays # coins.|基隆から島を一周し、最後は金門へ。新しい星1つにつき#コイン。|지룽에서 출발해 섬을 돌고 진먼까지. 새 별 하나마다 #코인.
+第 # 關|Stage #|ステージ#|#스테이지
+過前一關才能挑戰|Clear the previous stage first|前のステージをクリアしてください|이전 스테이지를 먼저 깨세요
+回挑戰|Back to Play|チャレンジへ|도전으로
+★ 打倒關主|★ Beat the boss|★ ボスを倒す|★ 보스 쓰러뜨리기
+★ 剩下一半以上的血量|★ Finish with half your HP or more|★ HPを半分以上残す|★ 체력 절반 이상 남기기
+★ # 回合內獲勝|★ Win within # rounds|★ #ラウンド以内に勝つ|★ #라운드 안에 승리
+關主的卡有一半來自{}，容易同鄉連線。你收集的卡越多，闖關血量越高，目前 +#%。|Half the boss's cards are from {}, so expect Hometown Links. The more cards you collect, the more HP you get here. Now +#%.|ボスのカードの半分は{}産で、同郷コンボが出やすいです。集めたカードが多いほどHPアップ、現在+#%。|보스 카드의 절반은 {} 출신이라 동향 연계가 잘 나와요. 카드를 많이 모을수록 체력이 늘어요. 현재 +#%.
+出發|Go|出発|출발
+消耗 # 杯珍奶|Costs # teas|タピオカ#杯|버블티 #잔
+過關！|Cleared!|クリア！|클리어!
+沒過關|Not this time|クリアならず|실패
+回合到了，關主還站著。|Time's up and the boss still stands.|時間切れ。ボスはまだ立っています。|라운드 종료. 보스가 아직 서 있어요.
+打了 # 回合|# rounds|#ラウンド|#라운드
+這關的星星之前拿過了|You already had these stars|この星は獲得済みです|이미 받은 별이에요
+換個戰術或先把卡升級再來|Try other tactics, or level up your cards first|戦術を変えるか、カードを強化してから再挑戦|전술을 바꾸거나 카드를 강화해서 다시 와요
+環島完成！可以到挑戰頁換上稱號「環島冠軍」|Tour complete! Wear the title "Island Champion" from the Play page.|島一周達成！チャレンジ画面で称号「一周チャンピオン」が使えます。|섬 일주 완료! 도전 화면에서 칭호 '일주 챔피언'을 쓸 수 있어요.
+下一關|Next stage|次のステージ|다음 스테이지
+再打一次|Try again|もう一度|다시 하기
+回地圖|Back to map|マップへ|지도로
+血量一路帶下去，不會自動回滿|HP carries over and does not refill|HPは持ち越し、自動回復なし|체력은 이어지고 저절로 차지 않아요
+每贏一攤，三個強化選一個|Pick one of three boosts after each win|1軒勝つごとに3つから強化を選ぶ|이길 때마다 강화 셋 중 하나 선택
+隨時可以收攤領錢，打輸只拿一半|Cash out any time. Lose and you keep half.|いつでも終了してコイン獲得。負けると半分|언제든 접고 코인을 받아요. 지면 절반만
+越後面的攤越強，每 # 攤有一個大魔王|Stalls get tougher, with a big boss every #|進むほど強くなり、#軒ごとに大ボス|갈수록 강해지고 #판마다 대마왕 등장
+出發時喝 # 杯珍奶，之後每攤都不用。今天還能領 # 金幣，領滿後仍可以挑戰紀錄。|A run costs # teas in total. You can still earn # coins today, and chase records after that.|開始時にタピオカ#杯、その後は不要。今日はあと#コイン。上限後も記録に挑戦できます。|시작할 때 버블티 #잔, 이후엔 무료. 오늘 #코인 더 받을 수 있고, 다 받아도 기록 도전은 가능해요.
+贏了 +# 金幣|Win: +# coins|勝てば+#コイン|이기면 +#코인
+第 # 攤打贏了|Stall # cleared|#軒目に勝利|#번째 판 승리
+累積 # 金幣，血量 #／#|# coins so far, HP #/#|合計#コイン、HP #/#|누적 #코인, 체력 #/#
+選一個強化，繼續第 # 攤|Pick a boost for stall #|強化を選んで#軒目へ|강화를 골라 #번째 판으로
+選一個強化，繼續第 # 攤（大魔王）|Pick a boost for stall # (big boss)|強化を選んで#軒目へ（大ボス）|강화를 골라 #번째 판으로(대마왕)
+收攤，領 # 金幣|Cash out # coins|ここで終了、#コイン|접고 #코인 받기
+這攤沒撐住|Knocked out|ここまで|여기까지
+收攤|Closed up|店じまい|장사 끝
+今晚打贏 # 攤|# stalls won tonight|今夜は#軒に勝利|오늘 밤 #판 승리
+刷新個人紀錄！|New personal best!|自己ベスト更新！|개인 신기록!
+最高紀錄 # 攤|Best: # stalls|最高記録 #軒|최고 기록 #판
+今天的夜市金幣已經領滿|You've earned all of today's night market coins|今日の夜市コインは上限です|오늘 야시장 코인은 다 받았어요
+沒有金幣，下次早點收攤|No coins. Cash out sooner next time.|コインなし。次は早めに終了を。|코인이 없어요. 다음엔 일찍 접어요.
+解鎖稱號「夜市傳說」，可以到挑戰頁換上。|Title "Night Market Legend" unlocked. Wear it from the Play page.|称号「夜市の伝説」を獲得。チャレンジ画面で使えます。|칭호 '야시장의 전설' 획득. 도전 화면에서 쓸 수 있어요.
+再擺一次|Run again|もう一度|한 번 더
+每日殘局 ##|Daily Puzzle No. #|今日の詰めカード 第#問|오늘의 퍼즐 #번
+今天解過了，半夜 # 點換新題目。|Done for today. New puzzle at midnight.|今日は解答済み。深夜0時に新しい問題。|오늘은 완료. 자정에 새 문제가 나와요.
+把 # 張卡排好順序，再決定每張的戰術。打完 # 回合，剩餘血量贏越多越好。|Order your # cards and pick a tactic for each. After # rounds, win by as much HP as you can.|#枚のカードの順番と戦術を決めます。#ラウンド後のHP差が大きいほど高評価。|카드 #장의 순서와 전술을 정하세요. #라운드 뒤 체력 차이가 클수록 좋아요.
+對手會這樣出|The opponent will play|相手の手|상대가 낼 카드
+你的出牌順序|Your order|あなたの順番|내 순서
+戰術|Tactic|戦術|전술
+切換戰術|Change tactic|戦術を切り替え|전술 바꾸기
+手牌|Hand|手札|손패
+攤牌|Reveal|勝負|공개
+一天只有一次機會|One try per day|1日1回だけ|하루 한 번뿐
+這題用到的技能|Skills in this puzzle|この問題のスキル|이 문제에 나온 스킬
+雙方血量都是 #。連續打同縣市的卡會同鄉連線，攻擊力 +#%。血量歸零也會打完 # 回合。|Both sides have # HP. Two cards in a row from one county trigger Hometown Link, ATK +#%. All # rounds are played even at zero HP.|両者のHPは#。同じ県市のカードを続けると同郷コンボで攻撃力+#%。HPが0でも#ラウンド続きます。|양쪽 체력은 #. 같은 고향 카드를 연달아 내면 동향 연계로 공격력 +#%. 체력이 0이어도 #라운드까지 진행해요.
+{} 級，最佳解！|Grade {}: best solution!|{}ランク、最適解！|{}등급, 최적의 답!
+{} 級，贏過 #% 的打法|Grade {}: better than #% of all plays|{}ランク、全手順の#%を上回る|{}등급, 모든 수의 #%보다 좋음
+最佳解！沒有更好的打法了|Best solution! Nothing beats it.|最適解！これ以上の手はありません|최적의 답! 더 좋은 수는 없어요
+贏過 #% 的打法|Better than #% of all plays|全手順の#%を上回る|모든 수의 #%보다 좋음
+你領先 # 血量，最佳解領先 #|You led by # HP. The best leads by #.|あなたのリードは#、最適解は#|내 리드 #, 최적의 답은 #
+你落後 # 血量，最佳解領先 #|You trailed by # HP. The best leads by #.|あなたは#の負け越し、最適解は#リード|내가 # 뒤졌고, 최적의 답은 # 리드
+分享文字|Text to share|共有テキスト|공유할 글
+複製結果給朋友|Copy result|結果をコピー|결과 복사
+已經複製，貼到 LINE 或 Threads 就能分享|Copied. Paste it anywhere to share.|コピーしました。LINEやThreadsに貼って共有できます。|복사했어요. LINE이나 Threads에 붙여 넣어 공유하세요.
+請長按上面的文字複製|Press and hold the text above to copy|上の文字を長押ししてコピーしてください|위 글을 길게 눌러 복사하세요
+影子是其他玩家公開的一部分卡片。打贏拿 # 金幣，和電腦補位合計每天 # 場，今天已領 # 場。|A shadow is a sample of another player's cards. A win pays # coins, up to # a day shared with CPU matches. Claimed today: #.|影はほかのプレイヤーのカードの一部です。勝つと#コイン、CPU戦と合わせて1日#回まで。今日は#回獲得。|그림자는 다른 플레이어 카드의 일부예요. 이기면 #코인, 컴퓨터 대전과 합쳐 하루 #번. 오늘 #번 받음.
+朋友的暱稱|Friend's name|友だちの名前|친구 닉네임
+輸入朋友的暱稱|Enter a friend's name|友だちの名前を入力|친구 닉네임 입력
+找影子|Find|さがす|찾기
+試玩版的影子由電腦產生，正式版才是真的玩家。|Trial shadows are made by the computer. The full version uses real players.|体験版の影はCPUが作ったものです。正式版では本物のプレイヤーです。|체험판 그림자는 컴퓨터가 만든 거예요. 정식판은 진짜 플레이어예요.
+讀不到影子：{}|Couldn't load shadows: {}|影を読み込めません：{}|그림자를 불러올 수 없어요: {}
+戰力 #，比你強|Power #, stronger than you|戦力#、あなたより強い|전투력 #, 나보다 강함
+戰力 #，比你弱|Power #, weaker than you|戦力#、あなたより弱い|전투력 #, 나보다 약함
+戰力 #，跟你差不多|Power #, about even|戦力#、ほぼ互角|전투력 #, 비슷함
+夜市最高 # 攤|Night market best: #|夜市の最高 #軒|야시장 최고 #판
+現在還沒有其他玩家的影子，過一陣子再來看看。|No shadows yet. Check back later.|まだ影がありません。また後で見てください。|아직 그림자가 없어요. 나중에 다시 와 주세요.
+影子|Shadow|影|그림자
+不用排牌組。開戰時從你擁有的卡隨機發 # 張，其中一張保證是鎮店之寶。每打出一張，就從卡堆再隨機補一張，用過的卡這一場不會再出現。|No deck building. You're dealt # random cards from your collection, one of them a Star Pick. Each time you play a card you draw another. Used cards don't return this match.|デッキ編成は不要。持っているカードから#枚が配られ、1枚は必ず看板カードです。1枚出すごとに1枚補充。使ったカードはその試合では出ません。|덱을 짤 필요 없어요. 가진 카드 중 #장을 무작위로 받고, 그중 한 장은 반드시 간판 카드예요. 한 장 낼 때마다 한 장을 뽑고, 쓴 카드는 그 판에 다시 나오지 않아요.
+雙方起始血量相同，由兩人的戰力決定。戰力看卡堆平均和鎮店之寶。對手的手牌你看得到屬性，看不到是哪一張。每回合限時 # 秒。|Both start with equal HP, set by both players' power. Power comes from your card average and your Star Picks. You can see the elements in your opponent's hand, not the cards. # seconds per round.|両者のHPは同じで、2人の戦力で決まります。戦力はカードの平均と看板カードから計算。相手の手札は属性だけ見えます。1ラウンド#秒。|시작 체력은 같고 두 사람의 전투력으로 정해져요. 전투력은 카드 평균과 간판 카드로 계산해요. 상대 손패는 속성만 보여요. 라운드당 #초.
+卡片技能|Card Skills|カードスキル|카드 스킬
+每個類別有自己的技能，打出來就會發動。|Every category has its own skill, triggered when played.|カテゴリごとにスキルがあり、出すと発動します。|분류마다 고유 스킬이 있고, 내면 발동해요.
+接著打出跟上一張同縣市的卡，攻擊力 +#%。可以連線的手牌會有「同鄉」標記。|Play a card from the same county as your last one for ATK +#%. Cards that qualify are marked "Home".|前のカードと同じ県市のカードを続けて出すと攻撃力+#%。対象の手札には「同郷」マークがつきます。|바로 전 카드와 같은 고향 카드를 내면 공격력 +#%. 해당 카드에는 '동향' 표시가 떠요.
+鎮店之寶與升星|Star Picks and Stars|看板カードと星アップ|간판 카드와 별 올리기
+選 # 張愛卡當鎮店之寶，每場開局保證摸到其中一張。|Choose # favorite cards as Star Picks. You always open with one of them.|お気に入り#枚を看板カードに。開始時に必ず1枚来ます。|좋아하는 카드 #장을 간판 카드로. 시작할 때 한 장이 반드시 나와요.
+用多餘的卡當材料可以幫卡片升星，每顆星攻守各 +#%，最多 # 顆。等級越高的材料點數越多，同名的卡算 # 倍。|Spend spare cards to add stars. Each star gives ATK and DEF +#%, up to #. Higher tiers give more points, and the same card counts ×#.|余ったカードを素材に星を増やせます。星1つで攻守+#%、最大#つ。高ランクほど点数が高く、同じカードは#倍。|남는 카드를 재료로 별을 올려요. 별마다 공격·방어 +#%, 최대 #개. 등급이 높을수록 점수가 크고 같은 카드는 #배.
+挑戰模式|Challenge Modes|チャレンジモード|도전 모드
+環島闖關有 # 關，每顆新的星 # 金幣。夜市不歸路每天最多領 # 金幣，每日殘局依成績給 # 到 # 金幣。影子對戰獲勝 # 金幣，和電腦補位合計每天 # 場。|Island Tour has # stages, # coins per new star. Night Market Run pays up to # coins a day. The Daily Puzzle pays # to # by grade. Shadow wins pay # coins, up to # a day shared with CPU matches.|島一周ツアーは#ステージ、新しい星1つで#コイン。夜市サバイバルは1日最大#コイン、詰めカードは成績により#〜#コイン。影バトルの勝利は#コイン、CPU戦と合わせて1日#回まで。|섬 일주는 #스테이지, 새 별마다 #코인. 야시장은 하루 최대 #코인, 퍼즐은 성적에 따라 #~#코인. 그림자 승리는 #코인, 컴퓨터 대전과 합쳐 하루 #번.
+簽到與縣市對抗|Check-in and County Battle|ログインと県市対抗|출석과 고향 대항전
+第 # 天簽到 # 金幣，之後每天多 #，第 # 天 #。繞完一圈後每圈再多 #，最多加到 #。第 #、#、# 天各送 # 張免費抽卡。漏簽不歸零。|Day # pays # coins, then # more each day. Day # pays #. Each full lap adds # more, up to #. Days #, # and # also give # free draws. Missing a day never resets you.|#日目は#コイン、以後毎日+#、#日目は#。一周ごとに+#、最大+#。#・#・#日目は無料ガチャ#枚つき。休んでもリセットなし。|#일째 #코인, 이후 매일 +#, #일째 #. 한 바퀴마다 +#, 최대 +#. #·#·#일째엔 무료 뽑기 #장. 빠져도 초기화되지 않아요.
+選一個縣市代表出戰，打對戰和挑戰都會加分，每人每天最多 # 分，每週一結算。|Pick a county to represent. Matches and challenges earn points, up to # per person per day. Results every Monday.|代表する県市を選び、対戦やチャレンジで得点。1人1日最大#点、毎週月曜に結果発表。|대표 고향을 고르고 대전과 도전으로 점수를 내요. 1인당 하루 최대 #점, 매주 월요일 결산.
 `;
 const LS=['zh','en','ja','ko'],TAG={zh:'zh-Hant',en:'en',ja:'ja',ko:'ko'},NAME={zh:'中文',en:'English',ja:'日本語',ko:'한국어'};
 const NUM=/\d[\d,]*(?:\.\d+)?/g,exact=new Map(),pats=[];
