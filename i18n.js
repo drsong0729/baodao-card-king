@@ -209,6 +209,10 @@ const D=`
 雲嘉南濱海國家風景區管理處|Southwest Coast National Scenic Area|雲嘉南浜海国家風景区管理処|윈자난 해안 국가풍경구
 花東縱谷國家風景區管理處|East Rift Valley National Scenic Area|花東縦谷国家風景区管理処|화둥 종곡 국가풍경구
 東北角及宜蘭海岸國家風景區管理處|Northeast and Yilan Coast National Scenic Area|東北角・宜蘭海岸国家風景区管理処|동북각·이란 해안 국가풍경구
+苗栗縣政府|Miaoli County Government|苗栗県政府|먀오리현 정부
+臺北市政府|Taipei City Government|台北市政府|타이베이시 정부
+高雄市政府|Kaohsiung City Government|高雄市政府|가오슝시 정부
+金門縣政府|Kinmen County Government|金門県政府|진먼현 정부
 交通部觀光署|Taiwan Tourism Administration|台湾交通部観光署|타이완 관광서
 維基共享資源|Wikimedia Commons|ウィキメディア・コモンズ|위키미디어 공용
 照片：{}|Photo: {}|写真：{}|사진: {}
