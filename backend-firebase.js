@@ -8,7 +8,7 @@ const msg=e=>{const c=e&&e.code||'';
   if(/popup-closed|cancelled-popup/.test(c))return'登入視窗被關掉了，再按一次就可以';
   if(/popup-blocked/.test(c))return'瀏覽器擋住了登入視窗，請允許彈出視窗後再試';
   if(/unauthorized-domain/.test(c))return'這個網址還沒加到 Firebase 的授權網域';
-  if(/permission-denied/.test(c))return'伺服器拒絕了這個動作，請重新整理再試';
+  if(/permission-denied/.test(c))return'存檔沒有成功，請重新整理再試一次';
   if(/unavailable|network/.test(c))return'網路不穩，請稍後再試';
   return e&&e.message||'發生錯誤，請再試一次'};
 window.makeFirebaseBackend=async(config,sdk)=>{
@@ -25,7 +25,13 @@ window.makeFirebaseBackend=async(config,sdk)=>{
     if(u.lastMatch&&u.lastMatch!==u.settled)settle(u.lastMatch).catch(()=>{});
   }
   /* 讀最新存檔 → 算出異動 → 寫回，全部在同一個交易裡 */
-  async function act(f,also){let out;await F.runTransaction(db,async t=>{const x=E.full((await t.get(U())).data()),r=f(x);out=r.out;if(also)await also(t,r,x);if(Object.keys(r.p).length)t.update(U(),r.p);u={...x,...r.p}});return out}
+  async function write(f,also){let out,nu;await F.runTransaction(db,async t=>{const x=E.full((await t.get(U())).data()),r=f(x);out=r.out;if(also)await also(t,r,x);if(Object.keys(r.p).length)t.update(U(),r.p);nu={...x,...r.p}});u=nu;return out}
+  /* 存檔排隊，一次只寫一筆：兩筆同時寫的話，後到的會因為存檔已經變了而被規則擋下。真的被擋，等一下用最新的存檔再試一次 */
+  let line=Promise.resolve();
+  const inLine=f=>{const p=line.then(f);line=p.catch(()=>{});return p};
+  const act=(f,also)=>inLine(async()=>{try{return await write(f,also)}catch(e){if(!e||e.code!=='permission-denied')throw e;await wait(600);return write(f,also)}});
+  /* 合成與升星只動卡片：確定寫進去了，才換掉畫面上的卡 */
+  const bagWrite=f=>inLine(async()=>{let r;await F.runTransaction(db,async t=>{const d=(await t.get(D('bags',uid))).data();r=f(E.unpackBag(d.v));t.set(D('bags',uid),{v:E.packBag(r.bag),n:d.n,f:d.f+1})});bag=r.bag;return r.got});
   async function spend(matchId){ // 扣 2 杯珍奶；配對賽同時登記「我進了這一場」，同一場不能進兩次
     await act(x=>{const r=E.ACT.tea(x,now());if(matchId)r.p.lastMatch=matchId;return r},t=>{if(matchId)t.set(D('matches',matchId,'joined',uid),{at:F.serverTimestamp()})});
   }
@@ -98,21 +104,19 @@ window.makeFirebaseBackend=async(config,sdk)=>{
       });
       await load();return{user:u,bag}}),
     user:()=>u,bag:()=>bag,
-    draw:wrap(async()=>{
-      let got;await F.runTransaction(db,async t=>{
+    draw:wrap(()=>inLine(async()=>{
+      let got,nu,nb;await F.runTransaction(db,async t=>{
         const x=E.full((await t.get(U())).data()),bd=(await t.get(D('bags',uid))).data(),b=E.unpackBag(bd.v),r=E.ACT.draw(x,now());got=r.out;
-        got.forEach(k=>b[k]=(b[k]||0)+1);t.update(U(),r.p);t.set(D('bags',uid),{v:E.packBag(b),n:r.p.pulls,f:bd.f});u={...x,...r.p};bag=b;
-      });return got}),
-    fuse:wrap(async(ks,set)=>{
-      let got;await F.runTransaction(db,async t=>{const bd=(await t.get(D('bags',uid))).data(),r=E.fuse(E.unpackBag(bd.v),ks,set,now());got=r.got;t.set(D('bags',uid),{v:E.packBag(r.bag),n:bd.n,f:bd.f+1});bag=r.bag});return got}),
+        got.forEach(k=>b[k]=(b[k]||0)+1);t.update(U(),r.p);t.set(D('bags',uid),{v:E.packBag(b),n:r.p.pulls,f:bd.f});nu={...x,...r.p};nb=b;
+      });u=nu;bag=nb;return got})),
+    fuse:wrap((ks,set)=>bagWrite(b=>E.fuse(b,ks,set,now()))),
     progress:wrap(add=>act(x=>E.ACT.progress(x,now(),add))),
     quest:wrap(id=>act(x=>E.ACT.quest(x,now(),id))),
     week:wrap(week),
     claimSet:wrap(id=>act(x=>E.ACT.set(x,bag,id))),
     title:wrap(id=>act(x=>E.ACT.title(x,id))),
     board:wrap(async()=>{const q=await F.getDocs(F.query(F.collection(db,'ranks',String(E.weekNo(now())),'top'),F.orderBy('pts','desc'),F.limit(50)));return q.docs.map(d=>({id:d.id,me:d.id===uid,...d.data()}))}),
-    star:wrap(async(k,ks)=>{
-      let got;await F.runTransaction(db,async t=>{const bd=(await t.get(D('bags',uid))).data(),r=E.starUp(E.unpackBag(bd.v),k,ks);got=r.got;t.set(D('bags',uid),{v:E.packBag(r.bag),n:bd.n,f:bd.f+1});bag=r.bag});return got}),
+    star:wrap((k,ks)=>bagWrite(b=>E.starUp(b,k,ks))),
     sign:wrap(()=>act(x=>E.ACT.sign(x,now()))),
     stage:wrap((i,star)=>act(x=>E.ACT.stage(x,i,star))),
     night:wrap((won,coins)=>act(x=>E.ACT.night(x,now(),won,coins))),

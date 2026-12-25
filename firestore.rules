@@ -67,28 +67,49 @@ service cloud.firestore {
         && request.resource.data.lastMatch == ''
         && request.resource.data.settled == ''
         && getAfter(/databases/$(db)/documents/nicknames/$(request.resource.data.nick.lower())).data.uid == uid;
-      allow update: if own(uid)
-        && (seenOnly() || freeDraw() || paidDraw() || practice() || joinMatch(uid) || settle(uid)
-          || progress() || quest() || botWin() || newWeek() || claimSet() || title()
-          || signIn() || stage() || night() || puzzle() || fav() || teamPick() || teamWeek() || teamAdd()
-          || levelUp() || back() || quiz() || quizBest() || jobStart() || jobEnd() || jobStop() || bossHit() || bossClaim());
+      // 存檔：先看這次改了哪些欄位，直接跳到那一種動作的規則。
+      // 伺服器每次存檔最多只算 1000 個運算式，超過就一律拒絕，所以不能一條一條試過去
+      allow update: if own(uid) && saved(uid, changed());
 
-      function seenOnly() {
-        return changed().hasOnly(['seen']) && request.resource.data.seen == request.time;
+      function saved(uid, k) {
+        return k.hasAny(['bw']) ? (bossHit(k) || bossClaim(k))
+          : k.hasAny(['jb']) ? (jobStart(k) || jobStop(k) || jobEnd(k))
+          : k.hasAny(['tw']) ? (teamAdd(k) || teamPick(k) || teamWeek(k))
+          : k.hasAny(['settled']) ? settle(uid, k)
+          : k.hasAny(['tea', 'teaHour']) ? (practice(k) || joinMatch(uid, k))
+          : k.hasAny(['pulls']) ? (freeDraw(k) || paidDraw(k))
+          : k.hasAny(['sg']) ? signIn(k)
+          : k.hasAny(['tr']) ? stage(k)
+          : k.hasAny(['st']) ? claimSet(k)
+          : k.hasAny(['lvc']) ? levelUp(k)
+          : k.hasAny(['rk']) ? newWeek(k)
+          : k.hasAny(['d']) ? daily(k, dayKeys())
+          : single(k);
       }
+      // 只改一個欄位的小動作
+      function single(k) {
+        return k.size() == 0
+          || (k.hasOnly(['seen']) && request.resource.data.seen == request.time)
+          || (k.hasOnly(['nb']) && best())
+          || (k.hasOnly(['fav']) && fav())
+          || (k.hasOnly(['bk']) && back())
+          || (k.hasOnly(['qb']) && quizBest())
+          || (k.hasOnly(['ti']) && title());
+      }
+
       function drawn() {
         return request.resource.data.pulls == resource.data.pulls + 10
           && request.resource.data.pity is int
           && request.resource.data.pity >= 0
           && request.resource.data.pity < 100;
       }
-      function freeDraw() {
-        return changed().hasOnly(['free', 'pulls', 'pity']) && drawn()
+      function freeDraw(k) {
+        return k.hasOnly(['free', 'pulls', 'pity']) && drawn()
           && resource.data.free >= 10
           && request.resource.data.free == resource.data.free - 10;
       }
-      function paidDraw() {
-        return changed().hasOnly(['coins', 'pulls', 'pity']) && drawn()
+      function paidDraw(k) {
+        return k.hasOnly(['coins', 'pulls', 'pity']) && drawn()
           && resource.data.coins >= 1000
           && request.resource.data.coins == resource.data.coins - 1000;
       }
@@ -97,12 +118,12 @@ service cloud.firestore {
           && request.resource.data.tea == (resource.data.teaHour == request.resource.data.teaHour ? resource.data.tea : 100) - 2
           && request.resource.data.tea >= 0;
       }
-      function practice() {
-        return changed().hasOnly(['tea', 'teaHour']) && teaSpent();
+      function practice(k) {
+        return k.hasOnly(['tea', 'teaHour']) && teaSpent();
       }
       // 進入配對賽：同一場只能登記一次，避免重複領獎
-      function joinMatch(uid) {
-        return changed().hasOnly(['tea', 'teaHour', 'lastMatch']) && teaSpent()
+      function joinMatch(uid, k) {
+        return k.hasOnly(['tea', 'teaHour', 'lastMatch']) && teaSpent()
           && uid in get(matchDoc(request.resource.data.lastMatch)).data.p
           && !exists(/databases/$(db)/documents/matches/$(request.resource.data.lastMatch)/joined/$(uid))
           && existsAfter(/databases/$(db)/documents/matches/$(request.resource.data.lastMatch)/joined/$(uid));
@@ -119,19 +140,19 @@ service cloud.firestore {
           ? get(result(mid, opponent(mid, uid))).data.win == uid
           : request.time > get(result(mid, uid)).data.at + duration.value(45, 's');
       }
-      function settle(uid) {
-        return changed().hasOnly(['settled', 'coins', 'wins', 'losses', 'draws', 'rk'])
+      function settle(uid, k) {
+        return k.hasOnly(['settled', 'coins', 'wins', 'losses', 'draws', 'rk'])
           && resource.data.settled != resource.data.lastMatch
           && request.resource.data.settled == resource.data.lastMatch
-          && (settleFriend() || settleWin(uid) || settleLoss() || settleDraw());
+          && (settleFriend(k) || settleWin(uid, k) || settleLoss(k) || settleDraw(k));
       }
       // 好友對戰沒有金幣也不算排位
-      function settleFriend() {
-        return changed().hasOnly(['settled'])
+      function settleFriend(k) {
+        return k.hasOnly(['settled'])
           && get(matchDoc(resource.data.lastMatch)).data.fr == true;
       }
-      function settleWin(uid) {
-        return changed().hasOnly(['settled', 'coins', 'wins', 'rk'])
+      function settleWin(uid, k) {
+        return k.hasOnly(['settled', 'coins', 'wins', 'rk'])
           && request.resource.data.coins == resource.data.coins + 100
           && request.resource.data.wins == resource.data.wins + 1
           && rankTo(resource.data.rk.pts + 25)
@@ -139,112 +160,106 @@ service cloud.firestore {
           && get(result(resource.data.lastMatch, uid)).data.win == uid
           && confirmed(resource.data.lastMatch, uid);
       }
-      function settleLoss() {
-        return changed().hasOnly(['settled', 'losses', 'rk'])
+      function settleLoss(k) {
+        return k.hasOnly(['settled', 'losses', 'rk'])
           && request.resource.data.losses == resource.data.losses + 1
           && rankTo(resource.data.rk.pts >= 15 ? resource.data.rk.pts - 15 : 0);
       }
-      function settleDraw() {
-        return changed().hasOnly(['settled', 'draws'])
+      function settleDraw(k) {
+        return k.hasOnly(['settled', 'draws'])
           && request.resource.data.draws == resource.data.draws + 1;
       }
       function rankTo(pts) {
         return request.resource.data.rk == {'week': resource.data.rk.week, 'pts': pts};
       }
 
-      // 每日資料 d：day 今天、p 任務進度、c 已領的任務、bot 今天領過幾場補位獎金
+      // 每日資料 d：day 今天、p 任務進度、c 已領的任務、bot 今天領過幾場補位獎金、
+      // nm 今天領過的夜市金幣、dz 今天的殘局獎金、tp 今天貢獻給縣市的分數、xp 今天的店面經驗、
+      // qz 今天看圖猜台灣的成績、jc 今天的打工金幣、bs 今天打魔王的次數；舊存檔沒有的欄位當成 0
       function oldDay() {
         return resource.data.d.day == request.resource.data.d.day ? resource.data.d : {'day': 0, 'p': {}, 'c': [], 'bot': 0};
       }
-      function dayOk() {
-        return isToday(request.resource.data.d.day)
-          && request.resource.data.d.keys().hasOnly(['day', 'p', 'c', 'bot', 'nm', 'dz', 'tp', 'xp', 'qz', 'jc', 'bs'])
-          && request.resource.data.d.p is map
-          && request.resource.data.d.p.size() <= 40;
+      // 每日資料裡這次動到哪幾欄（換日就跟空白的一天比）
+      function dayKeys() {
+        return request.resource.data.d.diff(oldDay()).affectedKeys();
       }
-      // nm 今天領過的夜市金幣、dz 今天的殘局獎金、tp 今天貢獻給縣市的分數、xp 今天的店面經驗、
-      // qz 今天看圖猜台灣的成績、jc 今天的打工金幣、bs 今天打魔王的次數；舊存檔沒有這些欄位，當成 0
+      // 今天的資料，而且只動到 ks 這幾欄
+      function dayOnly(j, ks) {
+        return isToday(request.resource.data.d.day) && j.hasOnly(ks);
+      }
       function newD(k) {
         return request.resource.data.d.get(k, 0);
       }
       function oldD(k) {
         return oldDay().get(k, 0);
       }
-      function keep(k) {
-        return newD(k) == oldD(k);
-      }
-      // 除了 k 這一欄，其他每日計數都不能動
-      function only(k) {
-        return (k == 'nm' || keep('nm')) && (k == 'dz' || keep('dz')) && (k == 'tp' || keep('tp')) && (k == 'xp' || keep('xp'))
-          && (k == 'qz' || keep('qz')) && (k == 'jc' || keep('jc')) && (k == 'bs' || keep('bs'));
-      }
-      function base() {
-        return request.resource.data.d.c == oldDay().c && request.resource.data.d.bot == oldDay().bot;
-      }
       function coinsUp(n) {
         return request.resource.data.coins == resource.data.coins + n;
       }
-      function progress() {
-        return changed().hasOnly(['d', 'xp']) && dayOk() && base() && only('xp') && xpUp();
+      // j 是每日資料裡動到的欄位，一次只能動一種獎勵
+      function daily(k, j) {
+        return j.hasAny(['qz']) ? k.hasOnly(['d', 'coins']) && dayOnly(j, ['day', 'qz']) && quiz()
+          : j.hasAny(['dz']) ? k.hasOnly(['d', 'coins']) && dayOnly(j, ['day', 'dz']) && puzzle()
+          : j.hasAny(['nm']) ? k.hasOnly(['d', 'coins', 'nb']) && dayOnly(j, ['day', 'nm']) && best() && night()
+          : j.hasAny(['c']) ? k.hasOnly(['d', 'coins']) && dayOnly(j, ['day', 'c']) && quest()
+          : j.hasAny(['bot']) ? k.hasOnly(['d', 'coins']) && dayOnly(j, ['day', 'bot']) && botWin()
+          : k.hasOnly(['d', 'xp']) && dayOnly(j, ['day', 'p', 'xp']) && progress(j);
       }
-      // 店面經驗：一天最多 600，總數只能跟著今天的數字一起加
-      function xpUp() {
-        return (changed().hasOnly(['d']) && keep('xp'))
-          || (newD('xp') is int && newD('xp') > oldD('xp') && newD('xp') <= 600
-            && request.resource.data.xp == resource.data.get('xp', 0) + newD('xp') - oldD('xp'));
+      // 任務進度與店面經驗：經驗一天最多 600，總數只能跟著今天的數字一起加
+      function progress(j) {
+        return request.resource.data.d.p is map && request.resource.data.d.p.size() <= 40
+          && (j.hasAny(['xp'])
+            ? newD('xp') is int && newD('xp') > oldD('xp') && newD('xp') <= 600
+              && request.resource.data.xp == resource.data.get('xp', 0) + newD('xp') - oldD('xp')
+            : request.resource.data.get('xp', 0) == resource.data.get('xp', 0));
       }
       function newQuest() {
         return request.resource.data.d.c.removeAll(oldDay().c);
       }
       // 每個任務一天只能領一次，全部加起來最多 1000 金幣
       function quest() {
-        return changed().hasOnly(['d', 'coins']) && dayOk()
-          && request.resource.data.d.bot == oldDay().bot && only('')
-          && request.resource.data.d.c.size() == oldDay().c.size() + 1
+        return request.resource.data.d.c.size() == oldDay().c.size() + 1
           && request.resource.data.d.c.hasAll(oldDay().c)
           && newQuest().size() == 1
           && newQuest()[0] in ['w', 'a', 'b', 'z']
           && (newQuest()[0] != 'z' || oldDay().c.size() == 3)
-          && request.resource.data.coins == resource.data.coins + (newQuest()[0] in ['w', 'z'] ? 300 : 200);
+          && coinsUp(newQuest()[0] in ['w', 'z'] ? 300 : 200);
       }
       // 電腦補位：每場 50 金幣，一天最多 10 場
       function botWin() {
-        return changed().hasOnly(['d', 'coins']) && dayOk()
-          && request.resource.data.d.c == oldDay().c && only('')
-          && request.resource.data.d.bot == oldDay().bot + 1
+        return request.resource.data.d.bot == oldDay().bot + 1
           && request.resource.data.d.bot <= 10
-          && request.resource.data.coins == resource.data.coins + 50;
+          && coinsUp(50);
       }
       function weekReward(p) {
         return p >= 1000 ? 1000 : p >= 700 ? 500 : p >= 450 ? 300 : p >= 250 ? 200 : p >= 100 ? 100 : 0;
       }
-      function newWeek() {
-        return changed().hasOnly(['rk', 'coins'])
+      function newWeek(k) {
+        return k.hasOnly(['rk', 'coins'])
           && isThisWeek(request.resource.data.rk.week)
           && request.resource.data.rk.week != resource.data.rk.week
           && request.resource.data.rk == {'week': request.resource.data.rk.week, 'pts': 0}
-          && request.resource.data.coins == resource.data.coins + weekReward(resource.data.rk.pts);
+          && coinsUp(weekReward(resource.data.rk.pts));
       }
       // 主題圖鑑：每個主題 3 個階段，各領一次
       function stageBefore() {
         return resource.data.st.get(request.resource.data.stl, 0);
       }
-      function claimSet() {
-        return changed().hasOnly(['st', 'stl', 'coins'])
+      function claimSet(k) {
+        return k.hasOnly(['st', 'stl', 'coins'])
           && request.resource.data.stl.matches('s([0-9]|[12][0-9]|3[0-8])')
           && request.resource.data.st.diff(resource.data.st).affectedKeys().hasOnly([request.resource.data.stl])
           && request.resource.data.st[request.resource.data.stl] == stageBefore() + 1
           && stageBefore() < 3
-          && request.resource.data.coins == resource.data.coins + [100, 200, 500][stageBefore()];
+          && coinsUp([100, 200, 500][stageBefore()]);
       }
       function title() {
-        return changed().hasOnly(['ti'])
-          && (request.resource.data.ti == '' || resource.data.st.get(request.resource.data.ti, 0) == 3
-            || (request.resource.data.ti == 'x1' && resource.data.get('tr', {}).size() == 22)
-            || (request.resource.data.ti == 'x2' && resource.data.get('nb', 0) >= 12)
-            || (request.resource.data.ti == 'x3' && resource.data.get('sg', {'day': 0, 'n': 0}).n >= 22)
-            || (request.resource.data.ti == 'x4' && resource.data.get('qb', 0) >= 20)
-            || (request.resource.data.ti == 'x5' && resource.data.get('lvc', 1) >= 30));
+        return request.resource.data.ti == '' || resource.data.st.get(request.resource.data.ti, 0) == 3
+          || (request.resource.data.ti == 'x1' && resource.data.get('tr', {}).size() == 22)
+          || (request.resource.data.ti == 'x2' && resource.data.get('nb', 0) >= 12)
+          || (request.resource.data.ti == 'x3' && resource.data.get('sg', {'day': 0, 'n': 0}).n >= 22)
+          || (request.resource.data.ti == 'x4' && resource.data.get('qb', 0) >= 20)
+          || (request.resource.data.ti == 'x5' && resource.data.get('lvc', 1) >= 30);
       }
 
       // 每日簽到：一天一次，累計天數越多金幣越多；每圈第 7、14、22 天加送 10 張免費抽卡
@@ -254,8 +269,8 @@ service cloud.firestore {
       function lap() {
         return signs().n / 22;
       }
-      function signIn() {
-        return changed().hasOnly(['sg', 'coins', 'free'])
+      function signIn(k) {
+        return k.hasOnly(['sg', 'coins', 'free'])
           && isToday(request.resource.data.sg.day)
           && request.resource.data.sg.day != signs().day
           && request.resource.data.sg == {'day': request.resource.data.sg.day, 'n': signs().n + 1}
@@ -264,8 +279,8 @@ service cloud.firestore {
       }
       // 環島闖關：22 關各 3 顆星，每顆星 100 金幣，只算新增加的星
       // trl 是這次過的關卡編號
-      function stage() {
-        return changed().hasOnly(['tr', 'trl', 'coins'])
+      function stage(k) {
+        return k.hasOnly(['tr', 'trl', 'coins'])
           && request.resource.data.trl.matches('[0-9]|1[0-9]|2[01]')
           && request.resource.data.tr.diff(resource.data.get('tr', {})).affectedKeys().hasOnly([request.resource.data.trl])
           && request.resource.data.tr[request.resource.data.trl] in [1, 2, 3]
@@ -281,31 +296,28 @@ service cloud.firestore {
           || (request.resource.data.nb is int && request.resource.data.nb > resource.data.get('nb', 0) && request.resource.data.nb <= 60);
       }
       function night() {
-        return changed().hasOnly(['nb', 'd', 'coins']) && best()
-          && (changed().hasOnly(['nb'])
-            || (dayOk() && base() && only('nm') && newD('nm') > oldD('nm') && newD('nm') <= 300 && coinsUp(newD('nm') - oldD('nm'))));
+        return newD('nm') is int && newD('nm') > oldD('nm') && newD('nm') <= 300 && coinsUp(newD('nm') - oldD('nm'));
       }
       // 每日殘局：一天一次
       function puzzle() {
-        return changed().hasOnly(['d', 'coins']) && dayOk() && base() && only('dz')
-          && oldD('dz') == 0 && newD('dz') in [100, 150, 200, 300] && coinsUp(newD('dz'));
+        return oldD('dz') == 0 && newD('dz') in [100, 150, 200, 300] && coinsUp(newD('dz'));
       }
       function fav() {
-        return changed().hasOnly(['fav']) && request.resource.data.fav is list && request.resource.data.fav.size() <= 3;
+        return request.resource.data.fav is list && request.resource.data.fav.size() <= 3;
       }
       // 縣市對抗：tw = 哪一週、代表哪個縣市、這週貢獻幾分
       function team() {
         return resource.data.get('tw', {'week': 0, 'ct': 0, 'pts': 0});
       }
-      function teamPick() {
-        return changed().hasOnly(['tw'])
+      function teamPick(k) {
+        return k.hasOnly(['tw'])
           && isThisWeek(request.resource.data.tw.week)
           && (team().week != request.resource.data.tw.week || team().pts == 0)
           && request.resource.data.tw.ct is int && request.resource.data.tw.ct >= 0 && request.resource.data.tw.ct < 22
           && request.resource.data.tw == {'week': request.resource.data.tw.week, 'ct': request.resource.data.tw.ct, 'pts': 0};
       }
-      function teamWeek() {
-        return changed().hasOnly(['tw', 'coins'])
+      function teamWeek(k) {
+        return k.hasOnly(['tw', 'coins'])
           && isThisWeek(request.resource.data.tw.week)
           && team().week < request.resource.data.tw.week
           && team().pts >= 50
@@ -313,16 +325,16 @@ service cloud.firestore {
           && request.resource.data.coins - resource.data.coins in [200, 300, 500]
           && get(/databases/$(db)/documents/teams/$(string(team().week))/c/$(string(team().ct))).data.pts >= team().pts;
       }
-      function teamAdd() {
-        return changed().hasOnly(['tw', 'd']) && dayOk() && base() && only('tp')
-          && newD('tp') > oldD('tp') && newD('tp') <= 100
+      function teamAdd(k) {
+        return k.hasOnly(['tw', 'd']) && k.hasAny(['d']) && dayOnly(dayKeys(), ['day', 'tp'])
+          && newD('tp') is int && newD('tp') > oldD('tp') && newD('tp') <= 100
           && isThisWeek(team().week)
           && request.resource.data.tw == {'week': team().week, 'ct': team().ct, 'pts': team().pts + newD('tp') - oldD('tp')};
       }
 
       // 店面升級：lvc 是領過獎的等級，升到第 n 級總共要 20 × (n² − 1) 經驗；每 5 級加送 10 張免費抽卡
-      function levelUp() {
-        return changed().hasOnly(['lvc', 'coins', 'free'])
+      function levelUp(k) {
+        return k.hasOnly(['lvc', 'coins', 'free'])
           && request.resource.data.lvc == resource.data.get('lvc', 1) + 1
           && request.resource.data.lvc <= 50
           && resource.data.get('xp', 0) >= 20 * (request.resource.data.lvc * request.resource.data.lvc - 1)
@@ -331,16 +343,15 @@ service cloud.firestore {
       }
       // 卡背只是外觀
       function back() {
-        return changed().hasOnly(['bk']) && request.resource.data.bk is int && request.resource.data.bk >= 0 && request.resource.data.bk < 12;
+        return request.resource.data.bk is int && request.resource.data.bk >= 0 && request.resource.data.bk < 12;
       }
       // 看圖猜台灣：一天一次，qz 記答對題數加 1，每題 15 金幣，全對再加 50
       function quiz() {
-        return changed().hasOnly(['d', 'coins']) && dayOk() && base() && only('qz')
-          && oldD('qz') == 0 && newD('qz') is int && newD('qz') >= 1 && newD('qz') <= 11
+        return oldD('qz') == 0 && newD('qz') is int && newD('qz') >= 1 && newD('qz') <= 11
           && coinsUp((newD('qz') - 1) * 15 + (newD('qz') == 11 ? 50 : 0));
       }
       function quizBest() {
-        return changed().hasOnly(['qb']) && request.resource.data.qb is int
+        return request.resource.data.qb is int
           && request.resource.data.qb > resource.data.get('qb', 0) && request.resource.data.qb <= 9999;
       }
       // 打工：jb 有三個工位，jbl 是這次動的工位。t 開始時間、h 時數、r 薪水
@@ -356,8 +367,8 @@ service cloud.firestore {
       function jobTouch() {
         return slot() in ['0', '1', '2'] && request.resource.data.jb.diff(jobs()).affectedKeys().hasOnly([slot()]);
       }
-      function jobStart() {
-        return changed().hasOnly(['jb', 'jbl']) && jobTouch()
+      function jobStart(k) {
+        return k.hasOnly(['jb', 'jbl']) && jobTouch()
           && !(slot() in jobs()) && slot() in request.resource.data.jb
           && newJob().keys().hasOnly(['j', 'h', 't', 'r', 'k'])
           && newJob().h in [1, 4, 8]
@@ -367,27 +378,27 @@ service cloud.firestore {
           && newJob().r <= (newJob().h == 1 ? 19 : newJob().h == 4 ? 51 : 80)
           && newJob().k is list && newJob().k.size() == 3;
       }
+      function jobStop(k) {
+        return k.hasOnly(['jb', 'jbl']) && jobTouch()
+          && slot() in jobs() && !(slot() in request.resource.data.jb);
+      }
       // 下班：時間到了才有薪水，一天最多 300 金幣
-      function jobEnd() {
-        return changed().hasOnly(['jb', 'jbl', 'd', 'coins']) && jobTouch()
+      function jobEnd(k) {
+        return k.hasOnly(['jb', 'jbl', 'd', 'coins']) && k.hasAny(['d']) && jobTouch()
           && slot() in jobs() && !(slot() in request.resource.data.jb)
           && jobs()[slot()].t + jobs()[slot()].h * 3600000 <= request.time.toMillis()
-          && dayOk() && base() && only('jc')
+          && dayOnly(dayKeys(), ['day', 'jc'])
           && newD('jc') is int && newD('jc') > oldD('jc') && newD('jc') <= 300
           && newD('jc') - oldD('jc') <= jobs()[slot()].r
           && coinsUp(newD('jc') - oldD('jc'));
-      }
-      function jobStop() {
-        return changed().hasOnly(['jb', 'jbl']) && jobTouch()
-          && slot() in jobs() && !(slot() in request.resource.data.jb);
       }
       // 全台魔王：bw = 哪一週、這週打了多少傷害、領到第幾關。一天 3 次
       function bossOld() {
         return resource.data.get('bw', {'week': 0, 'd': 0, 'c': 0}).week == request.resource.data.bw.week
           ? resource.data.bw : {'week': 0, 'd': 0, 'c': 0};
       }
-      function bossHit() {
-        return changed().hasOnly(['d', 'bw']) && dayOk() && base() && only('bs')
+      function bossHit(k) {
+        return k.hasOnly(['d', 'bw']) && k.hasAny(['d']) && dayOnly(dayKeys(), ['day', 'bs'])
           && newD('bs') == oldD('bs') + 1 && newD('bs') <= 3
           && isThisWeek(request.resource.data.bw.week)
           && request.resource.data.bw.d is int
@@ -395,8 +406,8 @@ service cloud.firestore {
           && request.resource.data.bw == {'week': request.resource.data.bw.week, 'd': request.resource.data.bw.d, 'c': bossOld().c}
           && getAfter(/databases/$(db)/documents/boss/$(string(request.resource.data.bw.week))).data.d >= request.resource.data.bw.d;
       }
-      function bossClaim() {
-        return changed().hasOnly(['bw', 'coins'])
+      function bossClaim(k) {
+        return k.hasOnly(['bw', 'coins'])
           && isThisWeek(resource.data.bw.week) && resource.data.bw.d > 0 && resource.data.bw.c < 10
           && request.resource.data.bw == {'week': resource.data.bw.week, 'd': resource.data.bw.d, 'c': resource.data.bw.c + 1}
           && get(/databases/$(db)/documents/boss/$(string(resource.data.bw.week))).data.d

@@ -45,6 +45,17 @@ const IC=n=>`<img src="ui/ic-${n}.svg" alt="" draggable="false">`,SI=['atk','def
 const TABS=[['lobby','大廳'],['play','挑戰'],['gacha','抽卡'],['book','卡冊'],['fuse','合成'],['quest','任務']];
 const VIEW={play:modes,stage:stages,puzzle:puzzleV,ghost:ghostV,quiz:quizV,work:workV,boss:bossV,lobby,gacha,book,fuse,quest,rank,rules};
 function toast(m,bad=true){if(bad)SF('error');const t=$('#toast');t.textContent=m;t.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>t.hidden=true,3600)}
+/* ---- 全螢幕：iPhone 的瀏覽器不支援，按鈕就不會出現 ---- */
+const FSR=document.documentElement,fsOn=()=>!!(document.fullscreenElement||document.webkitFullscreenElement),fsOk=()=>!!(document.fullscreenEnabled||document.webkitFullscreenEnabled);
+const fsPref=v=>{try{if(v===undefined)return localStorage.getItem('baodao-full')==='1';localStorage.setItem('baodao-full',v?'1':'')}catch(e){return false}};
+const fsBtn=()=>fsOk()?`<button class="fsb" data-act="full" aria-label="${fsOn()?'離開全螢幕':'全螢幕'}" title="${fsOn()?'離開全螢幕':'全螢幕'}">${IC(fsOn()?'fullx':'full')}</button>`:'';
+async function fsGo(on){try{if(on)await(FSR.requestFullscreen?FSR.requestFullscreen({navigationUI:'hide'}):FSR.webkitRequestFullscreen());else await(document.exitFullscreen||document.webkitExitFullscreen).call(document)}catch(e){if(on)toast('這個瀏覽器不讓網頁進全螢幕')}}
+function full(){const on=!fsOn();SF('tab');fsPref(on);return fsGo(on)}
+for(const n of['fullscreenchange','webkitfullscreenchange'])document.addEventListener(n,()=>{if(!fsOn()&&document.visibilityState==='visible')fsPref(false);$$('.fsb').forEach(b=>b.outerHTML=fsBtn())});
+/* 上次停在全螢幕：這次點第一下就自動進去（瀏覽器規定要有點擊才能進） */
+function fsBack(){if(!fsOk()||!fsPref())return;document.addEventListener('click',e=>{if(!fsOn()&&!e.target.closest('[data-act=full],[data-act=sharego],[data-act=pzcopy],[data-act=signout]'))fsGo(true)},{once:true,capture:true})}
+/* 兩指不小心縮放過，進對戰時先還原成原本大小，不然按鈕會跑到畫面外 */
+function unzoom(){const m=$('meta[name=viewport]'),c=m.content;if(window.visualViewport&&visualViewport.scale>1.001&&!/maximum/.test(c)){m.content=c+',maximum-scale=1';setTimeout(()=>m.content=c,400)}}
 const guard=async f=>{if(busy)return;busy=true;try{return await f()}catch(e){toast(e.message||'發生錯誤，請再試一次')}finally{busy=false}};
 function mmss(){const s=3600-Math.floor(B.now()/1000)%3600;return`${String(s/60|0).padStart(2,'0')}:${String(s%60).padStart(2,'0')}`}
 const put=(s,h)=>{const e=$(s);if(e&&e.dataset.h!==h){e.dataset.h=h;e.innerHTML=h}};
@@ -64,7 +75,7 @@ function nav(){$('#nav').innerHTML=TABS.map(([k,n])=>`<button data-tab="${k}" ${
 const quests=()=>E.questList(B.user(),B.now()),setInfos=()=>{const o=E.ownIds(B.bag());return CARD_SETS.map(s=>E.setInfo(B.user(),o,s))};
 const day=()=>{const d=B.user().d;return d.day===E.dayNo(B.now())?d:{}},signed=()=>B.user().sg.day===E.dayNo(B.now());
 const jobDone=()=>Object.values(B.user().jb).some(x=>E.jobLeft(x,B.now())===0);
-const dot=k=>k==='play'?!signed()||jobDone()||(ready()&&(!day().dz||!day().qz)):k==='quest'?quests().some(q=>q.ok&&!q.done):k==='book'?setInfos().some(x=>x.can):k==='gacha'?B.user().free>=C.PULL_SIZE||B.user().coins>=C.PULL_PRICE:false;
+const dot=k=>k==='play'?!signed()||jobDone()||(ready()&&(!day().dz||!qzDay())):k==='quest'?quests().some(q=>q.ok&&!q.done):k==='book'?setInfos().some(x=>x.can):k==='gacha'?B.user().free>=C.PULL_SIZE||B.user().coins>=C.PULL_PRICE:false;
 const myTitle=()=>E.titleOf(B.user().ti),md=s=>s.slice(5).replace('-','/').replace(/^0/,'').replace('/0','/');
 const rkNow=()=>{const r=B.user().rk;return r.week===E.weekNo(B.now())?r.pts:0};
 const calm=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
@@ -169,9 +180,9 @@ function lobby(){
   const u=B.user(),ks=mine(),n=ks.length,ok=ready(),fv=n?favs():[],d=[...fv,...[...ks].sort((a,b)=>E.total(b)-E.total(a)).filter(k=>!fv.includes(k))].slice(0,5),dd=day(),jb=Object.values(u.jb),lk=luck();
   const todo=[['sign','data-act="signdlg"','每日簽到',signed()?`第 ${u.sg.n} 天完成`:`領 ${E.SIGN.coins(u.sg.n+1)} 金幣`,signed(),!signed()],
     ['luck','data-act="luck"','今日運勢',lk?`${lk.l}，${lk.el}屬性走運`:'抽一支籤',!!lk,!lk],
-    ['quiz','data-tab="quiz"','看圖猜台灣',dd.qz?`今天答對 ${dd.qz-1} 題`:`最高 ${E.quizCoins(C.QUIZ_N)} 金幣`,!!dd.qz,!dd.qz],
+    ['quiz','data-tab="quiz"','看圖猜台灣',qzDay()?`今天答對 ${qzDay()-1} 題`:`最高 ${E.quizCoins(C.QUIZ_N)} 金幣`,!!qzDay(),!qzDay()],
     ['puzzle','data-tab="puzzle"','每日殘局',dd.dz?'今天解過了':'最高 300 金幣',!!dd.dz,!dd.dz],
-    ['boss','data-tab="boss"','全台打魔王',`今天 ${dd.bs||0}／${C.BOSS_TRY} 次`,(dd.bs||0)>=C.BOSS_TRY,!dd.bs],
+    ['boss','data-tab="boss"','全台打魔王',`今天 ${bossN()}／${C.BOSS_TRY} 次`,bossN()>=C.BOSS_TRY,!bossN()],
     ['work','data-tab="work"','打工派遣',jobDone()?'下班了，去領錢':jb.length?`${jb.length} 組打工中`:'派卡片去賺錢',jb.length>0&&!jobDone(),jobDone()||!jb.length],
     ['night','data-tab="play"','夜市不歸路',`今天 ${dd.nm||0}／${C.NIGHT_CAP} 金幣`,(dd.nm||0)>=C.NIGHT_CAP],
     ['stage','data-tab="stage"','環島闖關',`${Object.keys(u.tr).length}／22 關`,Object.keys(u.tr).length>=22]];
@@ -267,8 +278,8 @@ function rules(){
 const cardNo=n=>Math.max(0,R.findIndex(r=>r[0]===n)),deckOf=()=>({nick:B.user().nick,keys:mine(),fav:favs(),luck:luckEl()});
 function modes(){
   const u=B.user(),d=day(),clr=Object.keys(u.tr).length,st=Object.values(u.tr).reduce((a,b)=>a+b,0),ok=ready(),R0=nightLoad(),g=E.bossNow(B.now()),jb=Object.keys(u.jb).length;
-  const M=[['boss','全台打魔王',`全台玩家一起打，這週是${g.n}。每人每天 ${C.BOSS_TRY} 次，打倒的關卡越多，大家領越多。`,(d.bs||0)>=C.BOSS_TRY?'看全台進度':'去挑戰','data-tab="boss"','red'],
-   ['quiz','看圖猜台灣','看照片猜地點、小吃和特產。全台每天同樣 10 題，另外有無限連勝。',d.qz?`今天答對 ${d.qz-1} 題`:'開始猜','data-tab="quiz"','yel',1],
+  const M=[['boss','全台打魔王',`全台玩家一起打，這週是${g.n}。每人每天 ${C.BOSS_TRY} 次，打倒的關卡越多，大家領越多。`,bossN()>=C.BOSS_TRY?'看全台進度':'去挑戰','data-tab="boss"','red'],
+   ['quiz','看圖猜台灣','看照片猜地點、小吃和特產。全台每天同樣 10 題，另外有無限連勝。',qzDay()?`今天答對 ${qzDay()-1} 題`:'開始猜','data-tab="quiz"','yel',1],
    ['work','打工派遣','派 3 張卡去工作 1 到 8 小時，對的卡做對的事，薪水更高。',jobDone()?'去領薪水':jb?`${jb} 組打工中`:'派卡片去','data-tab="work"','yel'],
    ['stage','環島闖關',`22 縣市各有一位關主和特殊規則。目前 ${clr}／22 關，${st}／66 顆星。`,clr<22?`前往第 ${clr+1} 關`:'挑戰三顆星','data-tab="stage"','yel'],
    ['night','夜市不歸路',`血量不回滿，一攤一攤打下去，每贏一攤選一個強化。最高紀錄 ${u.nb} 攤，今天已領 ${d.nm||0}／${C.NIGHT_CAP} 金幣。`,R0?`繼續第 ${R0.n} 攤`:'開始擺攤','data-act="night"','red'],
@@ -284,13 +295,13 @@ let QZ=null;const QK=()=>'baodao-quiz-'+B.user().nick;
 const qLoad=()=>{try{const x=JSON.parse(localStorage.getItem(QK()));return x&&x.day===E.dayNo(B.now())?x:null}catch(e){return null}},qSave=x=>{try{localStorage.setItem(QK(),JSON.stringify(x))}catch(e){}};
 const qGrid=ok=>`<div class="qbar" role="img" aria-label="答對 ${ok.filter(Boolean).length} 題">${Array.from({length:C.QUIZ_N},(_,i)=>`<i class="${i<ok.length?ok[i]?'y':'n':''}"></i>`).join('')}</div>`;
 function quizV(){
-  if(QZ&&!QZ.over)return quizPaint();const u=B.user(),d=day(),sv=qLoad(),n=(d.qz||1)-1;
+  if(QZ&&!QZ.over)return quizPaint();const u=B.user(),qz=qzDay(),late=qz&&!day().qz,sv=qLoad(),n=(qz||1)-1;if(late&&Date.now()-oweAt>15000)payOwe();
   $('#view').innerHTML=`<div class="wrap quiz"><div class="qh"><h2>看圖猜台灣</h2><p>看照片猜地點、小吃、特產和縣市，每題 ${C.QUIZ_SEC} 秒。</p></div>
-  <section class="pn"><h2>每日 ${C.QUIZ_N} 題</h2>${d.qz?`<p>今天答對 ${n} 題，半夜 12 點換新題目。</p>${sv?`<div style="margin:12px 0">${qGrid(sv.ok)}</div><textarea id="pzt" readonly rows="3" translate="no" aria-label="分享文字">${esc(qText(sv.ok))}</textarea><div class="acts" style="margin-top:10px"><button class="btn yel" data-act="pzcopy">複製結果給朋友</button></div>`:''}`
+  <section class="pn"><h2>每日 ${C.QUIZ_N} 題</h2>${qz?`<p>今天答對 ${n} 題，半夜 12 點換新題目。</p>${late?'<p style="color:var(--gold)">獎金先記在這台裝置，連上伺服器後會自動補上。</p>':''}${sv?`<div style="margin:12px 0">${qGrid(sv.ok)}</div><textarea id="pzt" readonly rows="3" translate="no" aria-label="分享文字">${esc(qText(sv.ok))}</textarea><div class="acts" style="margin-top:10px"><button class="btn yel" data-act="pzcopy">複製結果給朋友</button></div>`:''}`
    :`<p>全台玩家今天都是同樣的題目，一天一次。每題 ${C.QUIZ_COINS} 金幣，全對再加 ${C.QUIZ_ALL}。</p><div class="acts"><button class="btn red big glint" data-quiz="day">${sv&&sv.ok.length?`從第 ${sv.ok.length+1} 題繼續`:'開始'}</button></div>`}</section>
   <section class="pn"><h2>無限連勝</h2><p>答錯一題就結束，沒有金幣，拚紀錄。最高連對 ${u.qb} 題。</p><div class="acts"><button class="btn blue" data-quiz="run">挑戰連勝</button></div><p style="font-size:14px;color:var(--mute)">連對 20 題有稱號「台灣活地圖」，30 題解鎖卡背「銀絲鐵窗花」。</p></section>
   <div class="acts"><button class="btn" data-tab="play">回挑戰</button></div></div>`}
-function quizGo(m){SF('open');const P=qpool(),sv=qLoad();if(m==='day'&&day().qz)return quizV();QZ={m,P,ok:m==='day'&&sv?sv.ok:[],over:false,sel:null};QZ.qs=m==='day'?E.quizDay(P,E.dayNo(B.now())):[E.quizQ(P,E.rnd,false)];QZ.i=m==='day'?QZ.ok.length:0;if(m==='day'&&QZ.i>=C.QUIZ_N)return quizEnd();quizPaint()}
+function quizGo(m){SF('open');const P=qpool(),sv=qLoad();if(m==='day'&&qzDay())return quizV();QZ={m,P,ok:m==='day'&&sv?sv.ok:[],over:false,sel:null};QZ.qs=m==='day'?E.quizDay(P,E.dayNo(B.now())):[E.quizQ(P,E.rnd,false)];QZ.i=m==='day'?QZ.ok.length:0;if(m==='day'&&QZ.i>=C.QUIZ_N)return quizEnd();quizPaint()}
 const qAsk=q=>q.type==='pic'?`哪一張是「${L.name(q.id)}」？`:q.type==='county'?'這裡是哪個縣市？':/景點|古蹟/.test(R[q.id][1])?'這裡是哪裡？':'這是什麼？';
 const qImg=i=>{needPhoto(i);return`<img ${PK&&!PD[PH[i]]?'data-w':''} src="${photo(i,1)}" alt="" data-art="${i},0">`};
 function quizPaint(){
@@ -309,7 +320,7 @@ async function quizPick(n){
 const qText=ok=>{const l=[`${T('寶島牌王')} ${T('看圖猜台灣')} ${ok.filter(Boolean).length}/${C.QUIZ_N}`,ok.map(x=>x?'🟩':'🟥').join('')];if(B.mode==='online')l.push(location.origin+location.pathname);return l.join('\n')};
 async function quizEnd(){const z=QZ;z.over=true;const n=z.ok.filter(Boolean).length;QZ=null;
   if(z.m==='run'){let nb=false;try{nb=await B.quizBest(n)}catch(e){toast(e.message)}SF(nb?'t5':'t2');if(nb)FX.confetti();over(`<div class="dlg"><h2 style="font-size:32px">連對 ${n} 題</h2>${nb?'<p class="up">刷新個人紀錄！</p>':`<p>最高紀錄 ${B.user().qb} 題</p>`}<div class="row"><button class="btn yel" data-quiz="run">再挑戰一次</button><button class="btn" data-act="close">關閉</button></div></div>`);return quizV()}
-  let c=0,er='';try{c=await B.quiz(n);B.progress({qz:n}).catch(()=>{});team(E.TEAM.puzzle)}catch(e){er=e.message}SF(n>=9?'t6':n>=6?'t5':'t3');if(n===C.QUIZ_N){FX.confetti();FX.show(4)}
+  let c=0,er='';try{c=await B.quiz(n);B.progress({qz:n}).catch(()=>{});team(E.TEAM.puzzle)}catch(e){er=e.message;if(e.code){oweAdd('quiz',n);er=oweMsg}}SF(n>=9?'t6':n>=6?'t5':'t3');if(n===C.QUIZ_N){FX.confetti();FX.show(4)}
   over(`<div class="dlg"><h2 style="font-size:32px">${n===C.QUIZ_N?'全部答對！':`答對 ${n} 題`}</h2>${qGrid(z.ok)}<p style="font:700 22px var(--fd)">${er?esc(er):c?`獲得 ${c} 金幣`:'明天再來挑戰'}</p><div class="row"><button class="btn yel" data-act="close">好</button></div></div>`);if(c)pay();quizV();head();nav()}
 /* ---- 打工派遣 ---- */
 const hms=v=>{const s=Math.ceil(v/1000);return`${s/3600|0}:${String((s/60|0)%60).padStart(2,'0')}:${String(s%60).padStart(2,'0')}`};
@@ -329,16 +340,32 @@ async function jobGo(){await guard(async()=>{await B.jobStart(JB.s,JB.j,JB.h,JB.
 async function jobEnd(s){const p=spot();await guard(async()=>{const c=await B.jobEnd(s);if(c){pay(p);SF('t3')}toast(c?`獲得 ${c} 金幣`:'今天的打工金幣已經領滿',false);workV();head();nav();await B.progress({jb:1});levelUps()})}
 /* ---- 全台打魔王 ---- */
 async function bossV(){
-  const g=E.bossNow(B.now()),u=B.user(),w=E.weekNo(B.now()),my=u.bw.week===w?u.bw:{d:0,c:0},n=day().bs||0,dd=Math.max(1,Math.ceil((E.weekEnd(B.now())-B.now())/864e5));
+  const g=E.bossNow(B.now()),u=B.user(),w=E.weekNo(B.now()),my=u.bw.week===w?u.bw:{d:0,c:0},wait4=oweMine('boss').reduce((a,x)=>a+x.v,0),n=bossN(),dd=Math.max(1,Math.ceil((E.weekEnd(B.now())-B.now())/864e5));
   $('#view').innerHTML=`<div class="wrap"><div class="bossv"><div class="bpic" id="bp"><img src="ui/boss${g.i}.webp" alt="${g.n}"></div><section class="pn"><h2 style="font-size:36px">${g.n}</h2><p>${g.d}</p><div class="bhp" style="margin:12px 0 6px"><i id="bh" style="transform:scaleX(1)"></i><span id="bt">讀取中…</span></div><p id="bs" style="font-size:15px"></p><div class="mile" id="bm">${E.BOSS_HP.map((_,i)=>`<i>${i+1}</i>`).join('')}</div>
-  <ul class="rl" style="margin-top:14px"><li>弱點：你的${g.weak}屬性攻擊力 +50%</li><li>${g.rule.t}</li><li>每次打 ${C.BOSS_ROUNDS} 回合，打掉多少算多少</li></ul><p style="margin-top:10px">你這週貢獻 ${fmt(my.d)} 傷害，還有 ${dd} 天。</p><div class="acts" style="justify-content:flex-start"><button class="btn red big glint" data-act="bossgo" ${ready()&&n<C.BOSS_TRY?'':'disabled'}>挑戰<small>今天 ${n}／${C.BOSS_TRY} 次，消耗 ${C.TEA_COST} 杯珍奶</small></button><button class="btn yel" id="bc" data-act="bossclaim" hidden></button><button class="btn" data-tab="play">回挑戰</button></div></section></div></div>`;
+  <ul class="rl" style="margin-top:14px"><li>弱點：你的${g.weak}屬性攻擊力 +50%</li><li>${g.rule.t}</li><li>每次打 ${C.BOSS_ROUNDS} 回合，打掉多少算多少</li></ul><p style="margin-top:10px">你這週貢獻 ${fmt(my.d)} 傷害，還有 ${dd} 天。</p>${wait4?`<p style="color:var(--gold)">有 ${fmt(wait4)} 傷害記在這台裝置，連上伺服器後會自動補上。</p>`:''}<div class="acts" style="justify-content:flex-start"><button class="btn red big glint" data-act="bossgo" ${ready()&&n<C.BOSS_TRY?'':'disabled'}>挑戰<small>今天 ${n}／${C.BOSS_TRY} 次，消耗 ${C.TEA_COST} 杯珍奶</small></button><button class="btn yel" id="bc" data-act="bossclaim" hidden></button><button class="btn" data-tab="play">回挑戰</button></div></section></div></div>`;
+  if(wait4&&Date.now()-oweAt>15000)payOwe();
   try{const t=await B.bossTotal(),l=E.bossLv(t),a=l?E.BOSS_HP[l-1]:0,z=E.BOSS_HP[Math.min(9,l)];if(!$('#bh'))return;$('#bh').style.transform=`scaleX(${l>=10?0:1-(t-a)/(z-a)})`;$('#bt').textContent=l>=10?'全部打倒了':`第 ${l+1} 關 剩 ${fmt(z-t)}`;$('#bs').textContent=`全台合計 ${fmt(t)} 傷害，已打倒 ${l} 關。打倒一關，有出手的人各得 ${C.BOSS_COINS} 金幣。`;
     $$('#bm i').forEach((e,i)=>e.className=i<my.c?'got':i<l?'down':'');const c=$('#bc'),can=my.d?l-my.c:0;if(can>0){c.hidden=false;c.textContent=`領 ${can*C.BOSS_COINS} 金幣`}}catch(e){const x=$('#bt');if(x)x.textContent='讀不到全台進度';toast(e.message)}}
+/* 存不進去的成績（伺服器或網路出狀況）先記在這台裝置，下次打開或連上線就自動補 */
+const OWE='baodao-owe',owe=()=>{try{return JSON.parse(localStorage.getItem(OWE)||'[]')}catch(e){return[]}},oweSet=a=>{try{localStorage.setItem(OWE,JSON.stringify(a))}catch(e){}};
+const oweAdd=(k,v)=>oweSet([...owe(),{n:B.user().nick,k,v,d:E.dayNo(B.now()),w:E.weekNo(B.now())}].slice(-12));
+const oweMine=k=>owe().filter(x=>x.n===B.user().nick&&x.k===k&&x.w===E.weekNo(B.now()));
+const bossN=()=>(day().bs||0)+oweMine('boss').length;
+const qzDay=()=>{const o=oweMine('quiz').find(x=>x.d===E.dayNo(B.now()));return day().qz||(o?o.v+1:0)};
+let paying=false,oweAt=0;
+async function payOwe(){
+  if(paying||G||!B||!B.user()||!owe().length)return;paying=true;oweAt=Date.now();let hit=0,won=0;
+  try{for(const x of owe().filter(x=>x.n===B.user().nick)){const d=day(),t=B.now(),drop=()=>{const a=owe(),i=a.findIndex(y=>JSON.stringify(y)===JSON.stringify(x));if(i>=0)a.splice(i,1);oweSet(a)};
+    if(x.k==='boss'){if(x.w!==E.weekNo(t)){drop();continue}if((d.bs||0)>=C.BOSS_TRY)continue;await B.boss(x.v);drop();hit+=x.v;B.progress({bs:1}).catch(()=>{});team(E.TEAM.stage)}
+    else if(x.k==='quiz'){if(x.d!==E.dayNo(t)||d.qz){drop();continue}const c=await B.quiz(x.v);drop();won+=c;B.progress({qz:x.v}).catch(()=>{});team(E.TEAM.puzzle)}
+    else drop()}}catch(e){}
+  paying=false;if(!hit&&!won)return;SF('t4');toast(hit?`補上之前的 ${fmt(hit)} 魔王傷害`:`補上猜圖獎金 ${won} 金幣`,false);head();nav();if(tab==='boss')bossV();if(tab==='quiz'&&!QZ)quizV()}
+const oweMsg='連不上存檔伺服器，先記在這台裝置，之後會自動補上';
 async function bossClaim(){const p=spot();await guard(async()=>{let n=0;for(;;){const t=await B.bossTotal(),u=B.user();if(u.bw.c>=E.bossLv(t))break;await B.bossClaim();n+=C.BOSS_COINS}if(n){pay(p);SF('t4');toast(`獲得 ${n} 金幣`,false)}head();bossV()})}
-async function bossGo(){let s;await guard(async()=>{if((day().bs||0)>=C.BOSS_TRY)throw Error('今天的魔王挑戰次數用完了，明天再來');await B.tea();s=E.bossSession(B.now(),deckOf())});if(!s)return;const g=E.bossNow(B.now());
+async function bossGo(){let s;await guard(async()=>{if(bossN()>=C.BOSS_TRY)throw Error('今天的魔王挑戰次數用完了，明天再來');await B.tea();s=E.bossSession(B.now(),deckOf())});if(!s)return;const g=E.bossNow(B.now());
   s.tips=[`弱點 ${g.weak}屬性`,g.rule.t,`${C.BOSS_ROUNDS} 回合`];
-  s.after=async st=>{const dmg=st.max[1]-st.hp[1];let v=0,er='',t=0;try{v=await B.boss(dmg);t=await B.bossTotal();B.progress({bs:1}).catch(()=>{});team(E.TEAM.stage)}catch(e){er=e.message}head();SF('t5');FX.show(3);
-    over(`<div class="dlg"><h2 style="font-size:32px">${g.n}挨打了</h2><p>這次造成</p><p style="font:800 54px/1 var(--fd);color:var(--red)" id="bd">0</p><p>${er?esc(er):`你這週貢獻 ${fmt(B.user().bw.d)}，全台合計 ${fmt(t)}`}</p><div class="row">${(day().bs||0)<C.BOSS_TRY?'<button class="btn red" data-act="bossgo">再打一次</button>':''}<button class="btn" data-act="leave">回魔王頁</button></div></div>`);
+  s.after=async st=>{const dmg=st.max[1]-st.hp[1];let v=0,er='',t=0;try{v=await B.boss(dmg);t=await B.bossTotal();B.progress({bs:1}).catch(()=>{});team(E.TEAM.stage)}catch(e){er=e.message;if(e.code){oweAdd('boss',Math.max(10,Math.min(60000,Math.round(dmg))));er=oweMsg}}head();SF('t5');FX.show(3);
+    over(`<div class="dlg"><h2 style="font-size:32px">${g.n}挨打了</h2><p>這次造成</p><p style="font:800 54px/1 var(--fd);color:var(--red)" id="bd">0</p><p>${er?esc(er):`你這週貢獻 ${fmt(B.user().bw.d)}，全台合計 ${fmt(t)}`}</p><div class="row">${bossN()<C.BOSS_TRY?'<button class="btn red" data-act="bossgo">再打一次</button>':''}<button class="btn" data-act="leave">回魔王頁</button></div></div>`);
     const e=$('#bd'),t0=performance.now();(function f(){if(!e.isConnected)return;const k=Math.min(1,(performance.now()-t0)/1100);e.textContent=fmt(Math.round((v||dmg)*(1-(1-k)**3)));if(k<1&&!calm())requestAnimationFrame(f);else e.textContent=fmt(v||dmg)})()};
   await fight(s)}
 /* 環島闖關 */
@@ -432,7 +459,7 @@ async function suGo(){await guard(async()=>{const got=await B.star(SU.k,[...SU.k
 let G=null;
 /* 背景：自己最好的照片卡，模糊壓暗 */
 async function bgOf(s){const k=[...s.pile.hand].filter(x=>x!=null&&real(E.idOf(x))).sort((a,b)=>E.total(b)-E.total(a))[0];if(k==null)return;const i=E.idOf(k);await needPhoto(i);$('#battle').style.setProperty('--bgp',`url(${photo(i)})`)}
-function mk(s){G={s,st:E.newState(s.hp,s.opEls,s.rule),c:null,fresh:-1,sm:0,lock:false,kind:s.kind,tl:{}};FX.clear();bgOf(s);$('#battle').hidden=false;$('#battle').className='';SF('found');AUDIO.music('battle')}
+function mk(s){G={s,st:E.newState(s.hp,s.opEls,s.rule),c:null,fresh:-1,sm:0,lock:false,kind:s.kind,tl:{}};FX.clear();unzoom();bgOf(s);$('#battle').hidden=false;$('#battle').className='';SF('found');AUDIO.music('battle')}
 /* 闖關、夜市、影子：直接開打。打完呼叫 s.after */
 async function fight(s){if(G)clearInterval(G.iv);G=null;close();mk(s);head();G.run=true;await play()}
 async function start(kind,room=''){
@@ -457,7 +484,7 @@ const hpBar=i=>{const[k,t]=hpOf(i),bs=G.kind==='boss'&&i===1;return`<div class="
 function paint(mid,left,right){const{s,st}=G;$('#battle').classList.toggle('low',st.hp[0]>0&&st.hp[0]/st.max[0]<.3);
   $('#battle').innerHTML=`<div class="side op"><b><span translate="no">${esc(['ai','stage','night','boss'].includes(s.kind)||s.nicks[1].endsWith('（電腦）')?T(s.nicks[1]):s.nicks[1])}</span>${s.titles[1]?`<small class="ti">${esc(s.titles[1])}</small>`:''}</b>${hpBar(1)}<div class="mini" aria-label="對手手牌的屬性">${[...st.opEls].map(e=>`<i class="el e${e}">${L.glyph(e)}</i>`).join('')}</div></div>
   <div class="arena live">${s.tips?`<p class="tips">${s.tips.map(x=>`<span>${x}</span>`).join('')}</p>`:''}<div class="ac" id="al">${left}</div><div class="mid" id="mid">${mid}</div><div class="ac" id="ar">${right}</div></div>
-  <div><div class="side me"><b><span translate="no">${esc(s.nicks[0])}</span>${myTitle()?`<small class="ti">${esc(myTitle())}</small>`:''}</b>${hpBar(0)}<div class="mini"><span>第 ${G.show||st.round+1} 回合</span><button class="snd" data-act="mute" aria-label="聲音開關">${IC(AUDIO.get().off?'mute':'snd')}</button></div></div><div class="pan"><p class="dl">${hint()}</p><div class="hand">${s.pile.hand.map((k,i)=>card(k,`${G.fresh===i?'fresh':''} ${G.c===i?'sel':''} ${same(k)?'same':''}`,'button',`data-hand="${i}" aria-pressed="${G.c===i}"`)).join('')}</div>
+  <div><div class="side me"><b><span translate="no">${esc(s.nicks[0])}</span>${myTitle()?`<small class="ti">${esc(myTitle())}</small>`:''}</b>${hpBar(0)}<div class="mini"><span>第 ${G.show||st.round+1} 回合</span><button class="snd" data-act="mute" aria-label="聲音開關">${IC(AUDIO.get().off?'mute':'snd')}</button>${fsBtn()}</div></div><div class="pan"><p class="dl">${hint()}</p><div class="hand">${s.pile.hand.map((k,i)=>card(k,`${G.fresh===i?'fresh':''} ${G.c===i?'sel':''} ${same(k)?'same':''}`,'button',`data-hand="${i}" aria-pressed="${G.c===i}"`)).join('')}</div>
   <div class="ctl">${E.STANCE.map((x,i)=>`<button class="sb s${i}" data-st="${i}" aria-pressed="${G.sm===i}">${IC(SI[i])}<span>${x.k}</span><small>${x.d}</small></button>`).join('')}<button class="sb go" data-act="play" ${G.c==null||G.lock?'disabled':''}>${G.dealing?'發牌中':G.lock?'等對手':'出牌'}</button></div></div></div>`}
 /* 開場：雙方名字對撞 */
 async function versus(){const g=G,s=g.s,v=document.createElement('div');if(calm())return;v.className='vs';v.innerHTML=`<b><span translate="no">${esc(s.nicks[0])}</span></b><i>VS</i><b><span translate="no">${esc(['ai','stage','night','boss'].includes(s.kind)||s.nicks[1].endsWith('（電腦）')?T(s.nicks[1]):s.nicks[1])}</span></b>`;$('#battle').append(v);await wait(330);if(G===g){FX.ring(v.querySelector('i'),'#ffd65a',260,10);FX.sparkle(v.querySelector('i'),undefined,24)}await wait(760);await v.animate([{opacity:1},{opacity:0,transform:'scale(1.15)'}],{duration:200,fill:'forwards'}).finished.catch(()=>{});v.remove()}
@@ -535,7 +562,7 @@ document.addEventListener('click',e=>{
   if(d.st!=null){if(!G||G.lock)return;G.sm=+d.st;SF('s'+d.st);return G.repaint&&G.repaint()}
   if(d.lang){SF('tab');return void setLang(d.lang)}
   if(d.act==='account'){SF('open');return account()}
-  ({signdlg:()=>{SF('open');signDlg()},sign,favs:()=>{SF('open');favDlg()},sufill:()=>{SF('board');suFill()},sugo:suGo,night:()=>nightDlg(),nightnew:()=>nightNew(),nightend:()=>nightEnd(),pzgo,pzcopy,tomap:()=>leave('stage'),tomodes:()=>leave('play'),detail:()=>{SF('open');detail(+d.k)},close:()=>{SF('close');close()},draw,openall:()=>void openAll(),luck:()=>{SF('open');luckDlg()},luckgo:()=>void luckGo(),shop:()=>{SF('open');shopDlg()},jobgo:()=>void jobGo(),bossgo:()=>void bossGo(),bossclaim:()=>void bossClaim(),feat:()=>{SF('open');setDlg(CARD_SETS[E.featured(B.now()).ct].id)},addfuse:()=>{if(FU.ks.length>=C.FUSE)return toast('已經放滿 5 張了');SF('pick');FU.ks.push(+d.k);refuse()},fill,dofuse,friend:()=>{SF('open');friend()},refriend:()=>{leave();friend()},host:()=>start('friend','+'),event:()=>{SF('open');setDlg(E.eventNow(B.now()).id)},sharego:()=>navigator.share({files:[share.f],title:T('寶島牌王')}).catch(()=>{}),pvp:()=>start('pvp'),ai:()=>start('ai'),cancel:()=>{SF('close');B.cancel()},play:commit,leave,mute:()=>{AUDIO.set('off',!AUDIO.get().off);SF('tap');head()},signout:async()=>{close();await guard(()=>B.signOut());location.hash='';location.reload()},signin:()=>signin(),reset:()=>over(`<div class="dlg"><h2 style="font-size:28px">刪除試玩進度？</h2><p>卡片、金幣和暱稱都會清空，無法復原。</p><div class="row"><button class="btn" data-act="close">保留進度</button><button class="btn red" data-act="signout">刪除並重來</button></div></div>`)})[d.act]?.()});
+  ({full:()=>void full(),signdlg:()=>{SF('open');signDlg()},sign,favs:()=>{SF('open');favDlg()},sufill:()=>{SF('board');suFill()},sugo:suGo,night:()=>nightDlg(),nightnew:()=>nightNew(),nightend:()=>nightEnd(),pzgo,pzcopy,tomap:()=>leave('stage'),tomodes:()=>leave('play'),detail:()=>{SF('open');detail(+d.k)},close:()=>{SF('close');close()},draw,openall:()=>void openAll(),luck:()=>{SF('open');luckDlg()},luckgo:()=>void luckGo(),shop:()=>{SF('open');shopDlg()},jobgo:()=>void jobGo(),bossgo:()=>void bossGo(),bossclaim:()=>void bossClaim(),feat:()=>{SF('open');setDlg(CARD_SETS[E.featured(B.now()).ct].id)},addfuse:()=>{if(FU.ks.length>=C.FUSE)return toast('已經放滿 5 張了');SF('pick');FU.ks.push(+d.k);refuse()},fill,dofuse,friend:()=>{SF('open');friend()},refriend:()=>{leave();friend()},host:()=>start('friend','+'),event:()=>{SF('open');setDlg(E.eventNow(B.now()).id)},sharego:()=>navigator.share({files:[share.f],title:T('寶島牌王')}).catch(()=>{}),pvp:()=>start('pvp'),ai:()=>start('ai'),cancel:()=>{SF('close');B.cancel()},play:commit,leave,mute:()=>{AUDIO.set('off',!AUDIO.get().off);SF('tap');head()},signout:async()=>{close();await guard(()=>B.signOut());location.hash='';location.reload()},signin:()=>signin(),reset:()=>over(`<div class="dlg"><h2 style="font-size:28px">刪除試玩進度？</h2><p>卡片、金幣和暱稱都會清空，無法復原。</p><div class="row"><button class="btn" data-act="close">保留進度</button><button class="btn red" data-act="signout">刪除並重來</button></div></div>`)})[d.act]?.()});
 document.addEventListener('input',e=>{const vk={vm:'m',vs:'s'}[e.target.id];if(vk){AUDIO.set(vk,e.target.value/100);if(AUDIO.get().off)AUDIO.set('off',false),head();return}if(e.target.id==='fq'){Q.q=e.target.value;Q.p=0;clearTimeout(Q.w);Q.w=setTimeout(()=>$('#list')&&list(),160)}});
 document.addEventListener('change',e=>{if(e.target.id==='ctp'){if(e.target.value==='')return;return void guard(async()=>{await B.teamPick(+e.target.value);SF('t2');toast(`這週代表${E.countyOf(+B.user().tw.ct)}出戰`,false);teamV()})}if(e.target.id==='fset'){FU.set=e.target.value;return}if(e.target.id==='vs')return SF('coins');const m={ft:'t',fe:'e',fc:'c',fo:'own'}[e.target.id];if(m){Q[m]=e.target.value;Q.p=0;list()}});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#over .det,#over .wide'))close()});
@@ -548,7 +575,8 @@ function askLogin(err=''){box(B.mode==='online'?`<button class="btn yel" data-ac
 function askNick(){box(`<form id="nf" style="display:grid;gap:10px"><label for="nn" style="font:700 22px var(--fd)">幫自己取個暱稱</label><input id="nn" maxlength="14" autocomplete="off" placeholder="2 到 10 個字，不能跟別人重複"><p class="err" id="ne" role="alert"></p><button class="btn yel">就叫這個</button></form>`);$('#nn').focus();
   $('#nf').addEventListener('submit',async e=>{e.preventDefault();const n=E.cleanNick($('#nn').value),x=E.nickErr(n);if(x){$('#ne').textContent=x;return}const b=$('#nf button');b.disabled=true;b.textContent='確認中…';try{await B.claim(n);enter()}catch(er){$('#ne').textContent=er.message;b.disabled=false;b.textContent='就叫這個'}})}
 async function signin(){const b=$('[data-act=signin]');if(b)b.disabled=true;try{const r=await B.signIn();r.user?enter():askNick()}catch(e){askLogin(e.message);if(B.mode==='trial')toast(e.message)}}
-function enter(){$('#login').hidden=true;$('#app').hidden=false;setBack();go(location.hash.slice(1)||'lobby');weekly()}
+function enter(){$('#login').hidden=true;$('#app').hidden=false;setBack();if(!$('.top .fsb'))$('.top').insertAdjacentHTML('beforeend',fsBtn());fsBack();go(location.hash.slice(1)||'lobby');weekly();setTimeout(payOwe,1500)}
+window.addEventListener('online',()=>{if(B&&B.user())payOwe()});
 (async()=>{
   await L.set(L.first(),false).catch(()=>{});L.watch();fan();$('#lgl').innerHTML=langs();
   try{const cfg=window.FIREBASE_CONFIG;B=window.TEST_BACKEND||(cfg&&cfg.apiKey?await makeFirebaseBackend(cfg):makeLocalBackend());

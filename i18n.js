@@ -367,7 +367,15 @@ const D=`
 要放 # 張同等級的卡|Add # cards of the same tier|同じランクを#枚入れてください|같은 등급 #장을 넣으세요
 好友對戰要在正式版才能用|Friend battles only work in the live version|フレンド対戦は正式版のみです|친구 대전은 정식판에서만 돼요
 這個暱稱已經有人用了，換一個吧|That nickname is taken. Try another.|そのニックネームは使われています|이미 사용 중인 닉네임이에요
-伺服器拒絕了這個動作，請重新整理再試|The server refused this. Reload and try again.|サーバーに拒否されました。再読み込みしてください。|서버가 거부했어요. 새로고침 후 다시 시도하세요.
+存檔沒有成功，請重新整理再試一次|Your progress was not saved. Reload and try again.|保存できませんでした。再読み込みしてもう一度お試しください。|저장하지 못했어요. 새로고침 후 다시 시도하세요.
+連不上存檔伺服器，先記在這台裝置，之後會自動補上|Could not save to the server. It is kept on this device and will be sent later.|サーバーに保存できませんでした。この端末に記録し、あとで自動で送ります。|서버에 저장하지 못했어요. 이 기기에 적어 두고 나중에 자동으로 보낼게요.
+獎金先記在這台裝置，連上伺服器後會自動補上。|Your coins are kept on this device and will be added when the server is back.|賞金をこの端末に記録しています。サーバーにつながると自動で受け取れます。|상금이 이 기기에 저장돼 있어요. 서버에 연결되면 자동으로 받아요.
+有 # 傷害記在這台裝置，連上伺服器後會自動補上。|# damage is kept on this device and will be sent when the server is back.|#ダメージをこの端末に記録しています。サーバーにつながると自動で送ります。|#의 피해가 이 기기에 저장돼 있어요. 서버에 연결되면 자동으로 보낼게요.
+補上之前的 # 魔王傷害|Added your earlier # boss damage|前回のボスダメージ#を反映しました|이전 보스 피해 #을 반영했어요
+補上猜圖獎金 # 金幣|Added # quiz coins from earlier|前回のクイズ賞金#コインを反映しました|이전 퀴즈 상금 #코인을 반영했어요
+全螢幕|Fullscreen|全画面|전체 화면
+離開全螢幕|Exit fullscreen|全画面を終了|전체 화면 종료
+這個瀏覽器不讓網頁進全螢幕|This browser does not allow fullscreen|このブラウザは全画面に対応していません|이 브라우저는 전체 화면을 지원하지 않아요
 找不到這個房號，請朋友確認房間還開著|Room not found. Ask your friend to check it's still open.|部屋が見つかりません。友だちに確認してください。|방을 찾을 수 없어요. 친구에게 방이 열려 있는지 확인하세요.
 正在找這個房間|Looking for the room|部屋を探しています|방을 찾는 중
 正在結算上一場|Settling the last match|前の試合を集計中|이전 판 정산 중
