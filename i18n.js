@@ -188,7 +188,7 @@ const D=`
 關於卡池|About the Cards|カードについて|카드 정보
 # 種常態卡加 # 種節慶卡：|# regular cards plus # festival cards:|通常カード#種＋祭りカード#種：|일반 카드 #종 + 축제 카드 #종:
 景點與鄉鎮資料取自交通部觀光署「景點－觀光資訊資料庫」，古蹟資料取自文化部文化資產局，依政府資料開放授權條款使用。|Place data: Taiwan Tourism Administration open data. Monument data: Bureau of Cultural Heritage, Ministry of Culture. Both under the Open Government Data License.|観光地データは台湾交通部観光署、古跡データは文化部文化資産局のオープンデータを利用しています。|관광지 정보는 타이완 관광서, 고적 정보는 문화부 문화자산국의 공공데이터를 사용했어요.
-# 張卡使用真實照片，來自文化部文化資產局、交通部觀光署、各縣市政府與國家風景區管理處的開放資料，以及維基共享資源的自由授權照片。照片經過裁切，點開卡片會標示作者與授權；同名特產共用照片。其他卡面為本遊戲繪製的插圖；名稱中的品牌屬於各自所有人。|# cards use real photos from open data by the Bureau of Cultural Heritage, the Taiwan Tourism Administration, local governments and national scenic areas, plus freely licensed photos on Wikimedia Commons. Photos are cropped; open a card to see its author and license. Same-name specialties share a photo. The rest are illustrations made for this game. Brand names belong to their owners.|#枚のカードは実写真です。文化資産局・観光署・各県市政府・国家風景区管理処のオープンデータ、ウィキメディア・コモンズの自由利用写真を切り抜いて使用し、作者とライセンスはカードを開くと表示されます。同名の特産は写真を共用しています。その他は本作のイラストです。ブランド名は各所有者に帰属します。|카드 #장은 실제 사진이에요. 문화자산국, 관광서, 지방정부, 국가풍경구의 공공데이터, 위키미디어 공용의 자유 이용 사진을 잘라 사용했고, 카드를 열면 저작자와 라이선스가 보여요. 같은 이름의 특산물은 사진을 함께 써요. 나머지는 이 게임의 일러스트예요. 브랜드 이름은 각 소유자의 것입니다.
+# 張卡使用真實照片，來自文化部文化資產局、交通部觀光署、各縣市政府與國家風景區管理處的開放資料，以及維基共享資源的自由授權照片。照片經過裁切與調色，點開卡片會標示作者與授權；同名特產共用照片。其他卡面是本遊戲繪製的花磚畫，鄉鎮地圖依內政部界線資料繪製；名稱中的品牌屬於各自所有人。|# cards use real photos from open data by the Bureau of Cultural Heritage, the Taiwan Tourism Administration, local governments and national scenic areas, plus freely licensed photos on Wikimedia Commons. Photos are cropped and color-adjusted; open a card to see its author and license. Same-name specialties share a photo. The rest are tile paintings made for this game; township maps use Ministry of the Interior boundary data. Brand names belong to their owners.|#枚のカードは実写真です。文化資産局・観光署・各県市政府・国家風景区管理処のオープンデータ、ウィキメディア・コモンズの自由利用写真を切り抜き・色調整して使用し、作者とライセンスはカードを開くと表示されます。同名の特産は写真を共用しています。その他は本作の花タイル画で、郷鎮の地図は内政部の境界データを使用しています。ブランド名は各所有者に帰属します。|카드 #장은 실제 사진이에요. 문화자산국, 관광서, 지방정부, 국가풍경구의 공공데이터, 위키미디어 공용의 자유 이용 사진을 자르고 색을 보정해 사용했고, 카드를 열면 저작자와 라이선스가 보여요. 같은 이름의 특산물은 사진을 함께 써요. 나머지는 이 게임의 꽃타일 그림이고, 향진 지도는 내정부 경계 데이터를 사용했어요. 브랜드 이름은 각 소유자의 것입니다.
 照片|Photo|写真|사진
 彰化縣政府|Changhua County Government|彰化県政府|장화현 정부
 花蓮縣政府|Hualien County Government|花蓮県政府|화롄현 정부
@@ -213,6 +213,12 @@ const D=`
 臺北市政府|Taipei City Government|台北市政府|타이베이시 정부
 高雄市政府|Kaohsiung City Government|高雄市政府|가오슝시 정부
 金門縣政府|Kinmen County Government|金門県政府|진먼현 정부
+雲林縣政府|Yunlin County Government|雲林県政府|윈린현 정부
+新竹市政府|Hsinchu City Government|新竹市政府|신주시 정부
+阿里山國家風景區管理處|Alishan National Scenic Area|阿里山国家風景区管理処|아리산 국가풍경구
+馬祖國家風景區管理處|Matsu National Scenic Area|馬祖国家風景区管理処|마쭈 국가풍경구
+客家委員會|Hakka Affairs Council, Taiwan|台湾客家委員会|타이완 객가위원회
+文化部|Ministry of Culture, Taiwan|台湾文化部|타이완 문화부
 交通部觀光署|Taiwan Tourism Administration|台湾交通部観光署|타이완 관광서
 維基共享資源|Wikimedia Commons|ウィキメディア・コモンズ|위키미디어 공용
 照片：{}|Photo: {}|写真：{}|사진: {}
@@ -769,6 +775,212 @@ const D=`
 簽到與縣市對抗|Check-in and County Battle|ログインと県市対抗|출석과 고향 대항전
 第 # 天簽到 # 金幣，之後每天多 #，第 # 天 #。繞完一圈後每圈再多 #，最多加到 #。第 #、#、# 天各送 # 張免費抽卡。漏簽不歸零。|Day # pays # coins, then # more each day. Day # pays #. Each full lap adds # more, up to #. Days #, # and # also give # free draws. Missing a day never resets you.|#日目は#コイン、以後毎日+#、#日目は#。一周ごとに+#、最大+#。#・#・#日目は無料ガチャ#枚つき。休んでもリセットなし。|#일째 #코인, 이후 매일 +#, #일째 #. 한 바퀴마다 +#, 최대 +#. #·#·#일째엔 무료 뽑기 #장. 빠져도 초기화되지 않아요.
 選一個縣市代表出戰，打對戰和挑戰都會加分，每人每天最多 # 分，每週一結算。|Pick a county to represent. Matches and challenges earn points, up to # per person per day. Results every Monday.|代表する県市を選び、対戦やチャレンジで得点。1人1日最大#点、毎週月曜に結果発表。|대표 고향을 고르고 대전과 도전으로 점수를 내요. 1인당 하루 최대 #점, 매주 월요일 결산.
+帳號與設定|Account and settings|アカウントと設定|계정 및 설정
+卡堆|Deck|デッキ|덱
+張|cards|枚|장
+戰力|Power|戦力|전투력
+贏一場 # 金幣，排位 +#|Win: # coins, rank +#|勝てば#コイン、ランク+#|이기면 #코인, 랭크 +#
+沒有獎勵|No reward|報酬なし|보상 없음
+櫃子還空著，先去翻 # 張免費卡|The shelf is empty. Flip your # free cards first|棚はまだ空っぽ。まず無料カード#枚をめくろう|진열장이 비었어요. 무료 카드 #장부터 뒤집어 보세요
+去翻免費的 # 張|Flip # free cards|無料の#枚をめくる|무료 #장 뒤집기
+柑仔店|Corner shop|駄菓子屋|구멍가게
+# 級|Lv #|レベル#|Lv #
+店面 # 級|Shop Lv #|店レベル#|가게 Lv #
+今天 #／# 次|# of # today|今日 #/#回|오늘 #/#회
+今天答對 # 題|# right today|今日の正解 #問|오늘 #문제 정답
+抽一支籤|Draw a fortune|おみくじを引く|운세 뽑기
+今日運勢|Today's fortune|今日の運勢|오늘의 운세
+{}，{}屬性走運|{}, lucky {}|{}、{}属性が好調|{}, {} 속성 행운
+看圖猜台灣|Taiwan photo quiz|写真で台湾クイズ|사진으로 대만 맞히기
+全台打魔王|Island boss raid|全島ボス討伐|전국 보스 토벌
+打工派遣|Part-time jobs|アルバイト派遣|아르바이트 파견
+下班了，去領錢|Shift over, get paid|仕事終了、給料を受け取ろう|퇴근! 급여 받기
+# 組打工中|# on shift|#組が勤務中|#팀 근무 중
+派卡片去賺錢|Send cards to earn|カードに稼いでもらう|카드를 보내 돈 벌기
+大吉|Great luck|大吉|대길
+中吉|Good luck|中吉|중길
+小吉|Some luck|小吉|소길
+吉|Luck|吉|길
+末吉|Late luck|末吉|말길
+第 # 籤|No. #|第#番|제#번
+幸運屬性|Lucky element|ラッキー属性|행운의 속성
+幸運縣市|Lucky county|ラッキー県市|행운의 지역
+宜|Do|吉|좋음
+忌|Avoid|凶|피할 것
+抽一次十連|A ten-card draw|10連を引く|10연차 뽑기
+挑戰夜市不歸路|A night market run|夜市で稼ぐ|야시장 도전
+幫愛卡升星|Star up a favourite|お気に入りの星を上げる|애정 카드 성급 올리기
+解每日殘局|Solve the daily puzzle|今日の詰めカードを解く|오늘의 퍼즐 풀기
+派卡片去打工|Send cards to work|カードをバイトに出す|카드 아르바이트 보내기
+猜十題看圖|Ten photo questions|写真クイズ10問|사진 퀴즈 10문제
+找朋友對戰|Battle a friend|友だちと対戦|친구와 대전
+收集同鄉卡片|Collect hometown cards|同郷カードを集める|같은 고향 카드 모으기
+連續強攻三次|Three all-out attacks in a row|強攻を3連続|강공 세 번 연속
+把重複卡全部合掉|Fusing every spare card|ダブりを全部合成|중복 카드 몽땅 합성
+忘記簽到|Forgetting to check in|チェックイン忘れ|출석 깜빡하기
+珍奶喝太快|Drinking bubble tea too fast|タピオカの一気飲み|버블티 급하게 마시기
+看到迷因卡就出|Playing every meme card on sight|ミームカードを見たらすぐ出す|밈 카드 보이면 바로 내기
+半夜還在打魔王|Fighting bosses past midnight|夜中のボス戦|한밤중 보스전
+跟對手比防守|A blocking contest|防御の根比べ|상대와 방어 대결
+忘記領任務|Leaving quests unclaimed|任務報酬の受け取り忘れ|퀘스트 보상 안 받기
+闖關、夜市和魔王裡，你的{}屬性攻擊力 +#%，今天有效。|Your {} cards get +#% ATK in stages, the night market and boss raids today.|今日はステージ、夜市、ボス戦で{}属性の攻撃力+#%。|오늘 하루 스테이지, 야시장, 보스전에서 {} 속성 공격력 +#%.
+收下好運|Take the luck|幸運をもらう|행운 받기
+搖一搖，抽今天的籤。幸運屬性在闖關、夜市和魔王裡攻擊力 +#%。|Shake for today's fortune. Your lucky element gets +#% ATK in stages, the night market and boss raids.|振って今日のおみくじを引こう。ラッキー属性はステージ、夜市、ボス戦で攻撃力+#%。|흔들어서 오늘의 운세를 뽑으세요. 행운의 속성은 스테이지, 야시장, 보스전에서 공격력 +#%.
+抽籤|Draw|引く|뽑기
+再 # 經驗升級，今天已累積 #／#|# XP to the next level. Today: #/#|あと#経験値でレベルアップ。今日 #/#|레벨 업까지 #경험치, 오늘 #/#
+對戰、猜題、打工、簽到、抽卡都會累積經驗。每升一級領 # 金幣，每 # 級再送 # 張免費抽卡。|Battles, quizzes, jobs, check-ins and draws all give XP. Each level pays # coins, and every # levels adds # free draws.|対戦、クイズ、バイト、チェックイン、カード引きで経験値がたまる。レベルごとに#コイン、#レベルごとに無料#枚。|대전, 퀴즈, 아르바이트, 출석, 뽑기로 경험치가 쌓여요. 레벨마다 #코인, #레벨마다 무료 #장.
+店面裝飾|Shop decorations|店の飾り|가게 장식
+# 級解鎖|Unlocks at Lv #|レベル#で解放|Lv #에 해금
+龜背芋盆栽|Monstera pot|モンステラの鉢|몬스테라 화분
+紅燈籠|Red lanterns|赤ちょうちん|홍등
+紅綠郵筒|Red and green mailboxes|赤と緑のポスト|빨강·초록 우체통
+窗台花箱|Window flower boxes|窓辺の花箱|창가 화분대
+青花瓷盆花|Blue porcelain planters|青花磁器の鉢植え|청화자기 화분
+店貓|Shop cat|看板猫|가게 고양이
+三角旗串|Bunting|三角旗ガーランド|삼각 깃발
+小綿羊機車|Little scooter|原付スクーター|꼬마 스쿠터
+扭蛋機|Capsule machine|ガチャガチャ|캡슐 뽑기 기계
+花磚霓虹燈|Tile neon sign|花タイルのネオン|꽃타일 네온
+滿天煙火|Night fireworks|夜空の花火|밤하늘 불꽃놀이
+卡背|Card backs|カード裏面|카드 뒷면
+使用中|In use|使用中|사용 중
+換這款|Use this|これにする|이걸로 변경
+素瓷|Plain porcelain|素磁|백자
+青花海波|Cobalt waves|青花の海波|청화 물결
+胭脂如意|Rouge clouds|紅の如意雲|연지 여의문
+翠玉龜甲|Jade tortoiseshell|翡翠の亀甲|비취 귀갑
+黃釉回紋|Yellow fretwork|黄釉の雷文|황유 뇌문
+青瓷菱花|Celadon lattice|青磁の菱花|청자 마름꽃
+紫藤|Wisteria|藤|등나무
+竹影|Bamboo shade|竹の影|대나무 그림자
+花火|Fireworks|花火|불꽃
+銀絲鐵窗花|Silver window grille|銀の鉄窓花|은빛 창살꽃
+泥金牡丹|Gilded peony|金泥の牡丹|금니 모란
+螺鈿|Mother-of-pearl|螺鈿|나전
+一開始就有|Yours from the start|最初から所持|처음부터 보유
+看圖猜台灣連對 # 題|# in a row in the photo quiz|写真クイズ#連続正解|사진 퀴즈 #연속 정답
+收集 # 種卡|Collect # different cards|カード#種を集める|카드 #종 수집
+升級了！|Level up!|レベルアップ！|레벨 업!
+店面多了{}|New for your shop: {}|店に{}が増えた|가게에 {} 추가
+解鎖卡背「{}」|Card back unlocked: {}|カード裏面「{}」を解放|카드 뒷면 ‘{}’ 해금
+獲得 # 金幣和 # 張免費抽卡|You got # coins and # free draws|#コインと無料#枚を獲得|#코인과 무료 #장 획득
+太好了|Great|やった|좋아요
+本週主打|This week:|今週のピックアップ|이번 주 추천
+每張卡有 #% 機率來自{}，還有 # 天。你收集了 #／# 種。|Each card has a #% chance to come from {}. # days left. You own #/#.|各カード#%の確率で{}のカード。あと#日。所持 #/#種。|카드마다 #% 확률로 {} 카드. #일 남음. 보유 #/#종.
+花磚翻翻樂|Tile flip|花タイルめくり|꽃타일 뒤집기
+點一下，翻開每一格|Tap each tile to flip it|タップしてめくろう|눌러서 뒤집어 보세요
+全部翻開|Flip all|全部めくる|모두 뒤집기
+回店裡|Back to the shop|店に戻る|가게로 돌아가기
+先決定等級，再從 # 種卡裡平均抽一種。連續 # 張沒有金卡以上時，第 # 張保證是金卡。主打縣市和節慶卡只影響抽到哪一種，不影響等級機率。金幣只能靠玩遊戲獲得，不能用錢買。|The tier is rolled first, then one of # cards. After # cards without gold or better, card # is guaranteed gold. The featured county and festival cards only change which card you get, never the tier odds. Coins come from playing and can't be bought.|先に等級、次に#種から1種を決めます。金以上が#枚出ないと#枚目は金確定。ピックアップ県市と祭りカードは種類だけに影響し、等級の確率は変わりません。コインは遊んで得るもので、購入できません。|등급을 먼저 정하고 #종에서 하나를 고릅니다. #장 연속 금 이상이 없으면 #번째는 금 확정. 추천 지역과 축제 카드는 종류에만 영향을 주고 등급 확률은 그대로예요. 코인은 플레이로만 얻고 살 수 없어요.
+先決定等級，再從 # 種卡裡平均抽一種。連續 # 張沒有金卡以上時，第 # 張保證是金卡。主打縣市只影響抽到哪一種，不影響等級機率。金幣只能靠玩遊戲獲得，不能用錢買。|The tier is rolled first, then one of # cards. After # cards without gold or better, card # is guaranteed gold. The featured county only changes which card you get, never the tier odds. Coins come from playing and can't be bought.|先に等級、次に#種から1種を決めます。金以上が#枚出ないと#枚目は金確定。ピックアップ県市は種類だけに影響し、等級の確率は変わりません。コインは遊んで得るもので、購入できません。|등급을 먼저 정하고 #종에서 하나를 고릅니다. #장 연속 금 이상이 없으면 #번째는 금 확정. 추천 지역은 종류에만 영향을 주고 등급 확률은 그대로예요. 코인은 플레이로만 얻고 살 수 없어요.
+{}！|{}!|{}！|{}!
+點一下繼續|Tap to continue|タップで次へ|눌러서 계속
+大灶合成|Stove fusion|かまど合成|아궁이 합성
+全台玩家一起打，這週是{}。每人每天 # 次，打倒的關卡越多，大家領越多。|Everyone fights the same boss. This week: {}. # tries a day each; the more levels fall, the more everyone earns.|全プレイヤーで同じボスに挑む。今週は{}。1人1日#回、倒した段階が多いほど全員の報酬が増える。|모든 플레이어가 함께 싸워요. 이번 주는 {}. 1인 하루 #회, 단계를 많이 깰수록 모두의 보상이 커져요.
+去挑戰|Fight|挑む|도전하기
+看全台進度|See island progress|全島の進み具合|전국 진행 보기
+看照片猜地點、小吃和特產。全台每天同樣 # 題，另外有無限連勝。|Name places, snacks and produce from photos. Everyone gets the same # questions a day, plus an endless streak mode.|写真で場所や料理、特産を当てよう。毎日全員同じ#問、ほかに連勝モードも。|사진을 보고 장소, 간식, 특산물을 맞혀요. 매일 모두 같은 #문제, 무한 연승 모드도 있어요.
+開始猜|Start guessing|クイズ開始|맞히기 시작
+派 # 張卡去工作 # 到 # 小時，對的卡做對的事，薪水更高。|Send # cards to work for # to # hours. The right cards for the job earn more.|カード#枚を#〜#時間の仕事へ。仕事に合うカードほど高給。|카드 #장을 #~#시간 일터로. 일에 맞는 카드일수록 급여가 높아요.
+去領薪水|Collect pay|給料を受け取る|급여 받기
+派卡片去|Send cards|カードを派遣|카드 보내기
+台灣活地圖|Walking map of Taiwan|歩く台湾地図|살아있는 대만 지도
+老街傳奇|Old street legend|老街の伝説|옛거리의 전설
+看照片猜地點、小吃、特產和縣市，每題 # 秒。|Name the place, dish, produce or county. # seconds each.|写真で場所、料理、特産、県市を当てよう。1問#秒。|사진으로 장소, 간식, 특산물, 지역을 맞혀요. 문제당 #초.
+每日 # 題|Daily #|毎日の#問|매일 #문제
+今天答對 # 題，半夜 # 點換新題目。|You got # right today. New questions at midnight.|今日の正解は#問。深夜#時に問題が変わります。|오늘 #문제 정답. 밤 #시에 새 문제로 바뀌어요.
+全台玩家今天都是同樣的題目，一天一次。每題 # 金幣，全對再加 #。|Same questions for everyone today, one try. # coins each, plus # for a perfect score.|今日は全員同じ問題、1日1回。1問#コイン、全問正解でさらに#。|오늘은 모두 같은 문제, 하루 한 번. 문제당 #코인, 만점이면 # 추가.
+從第 # 題繼續|Continue from question #|第#問から続ける|#번 문제부터 계속
+開始|Start|スタート|시작
+無限連勝|Endless streak|連勝チャレンジ|무한 연승
+答錯一題就結束，沒有金幣，拚紀錄。最高連對 # 題。|One miss ends it. No coins, just the record. Your best: # in a row.|1問間違えると終了。コインはなし、記録に挑戦。最高#連続正解。|한 문제 틀리면 끝. 코인은 없고 기록 도전. 최고 #연속 정답.
+挑戰連勝|Go for a streak|連勝に挑む|연승 도전
+連對 # 題有稱號「台灣活地圖」，# 題解鎖卡背「銀絲鐵窗花」。|# in a row earns a title, # unlocks the silver window grille card back.|#連続正解で称号「歩く台湾地図」、#連続で裏面「銀の鉄窓花」を解放。|#연속이면 칭호 ‘살아있는 대만 지도’, #연속이면 뒷면 ‘은빛 창살꽃’ 해금.
+這裡是哪個縣市？|Which county is this?|ここはどの県市？|여기는 어느 지역일까요?
+這裡是哪裡？|Where is this?|ここはどこ？|여기는 어디일까요?
+這是什麼？|What is this?|これは何？|이것은 무엇일까요?
+第 # 張照片|Photo #|写真#|#번 사진
+答對了！|Right!|正解！|정답!
+時間到|Time's up|時間切れ|시간 초과
+答錯了|Not quite|不正解|오답
+答對 # 題|# right|#問正解|#문제 정답
+連對 # 題|# in a row|#連続正解|#연속 정답
+最高紀錄 # 題|Best: # in a row|最高記録 #連続|최고 기록 #연속
+全部答對！|Perfect score!|全問正解！|만점!
+明天再來挑戰|Come back tomorrow|また明日|내일 다시 도전
+好|OK|OK|확인
+派 # 張卡去工作，時間到再回來領薪水。卡片類別跟工作對得上，每張薪水 +#%。打工中的卡還是可以上場對戰。|Send # cards to work and come back for the pay. Each card that suits the job adds #%. Cards on shift can still battle.|カード#枚を働きに出し、時間になったら給料を受け取ろう。仕事に合うカード1枚ごとに+#%。勤務中でも対戦に使えます。|카드 #장을 일터로 보내고 시간이 되면 급여를 받으세요. 일에 맞는 카드 한 장마다 +#%. 근무 중에도 대전에 쓸 수 있어요.
+今天已領 #／# 金幣|#/# coins today|今日 #/#コイン受取済み|오늘 #/#코인 수령
+夜市擺攤|Night market stall|夜市の屋台|야시장 노점
+導覽解說|Tour guide|観光ガイド|관광 가이드
+產地採收|Harvest crew|産地で収穫|산지 수확
+廟會幫忙|Temple fair helper|廟会の手伝い|묘회 도우미
+登山巡守|Mountain patrol|山の見回り|산악 순찰
+里長助理|Village chief's aide|里長の助手|이장 보조
+社群小編|Social media editor|SNS担当|SNS 담당자
+柑仔店補貨|Shop restocking|駄菓子屋の品出し|구멍가게 물건 채우기
+還要|Back in|あと|남은 시간
+提早叫回來（沒有薪水）|Call back early (no pay)|早めに呼び戻す（給料なし）|일찍 부르기 (급여 없음)
+下班了！|Shift over!|仕事終了！|퇴근!
+店面 # 級開放|Opens at shop Lv #|店レベル#で開放|가게 Lv #에 개방
+目前 # 級|You are Lv #|現在レベル#|현재 Lv #
+空的工位|Open position|空きの仕事枠|빈 일자리
+派出去的時間越長，總薪水越高。|Longer shifts pay more in total.|長く働くほど合計の給料が増えます。|오래 일할수록 총급여가 많아요.
+適合|Suits|向いている|적합
+# 小時|# h|#時間|#시간
+選 # 張卡，目前 # 張對得上|Pick # cards. # suit this job|#枚選ぶ。今は#枚が適任|카드 #장 선택, 현재 #장 적합
+# 小時後回來領薪水|Come back in # h for the pay|#時間後に給料を受け取ろう|#시간 뒤에 급여를 받으세요
+今天的打工金幣已經領滿|You've reached today's job limit|今日のバイト代は上限です|오늘 아르바이트 코인 한도에 도달했어요
+虎姑婆|Auntie Tiger|虎姑婆（フーグーポー）|호랑이 할멈
+年獸|Nian the beast|年獣（ニエン）|괴수 니엔
+魔神仔|Mountain imp Môo-sîn-á|魔神仔（モシナ）|산도깨비 모신아
+水鬼|Water ghost|水鬼|물귀신
+蛇郎君|Lord Serpent|蛇郎君|뱀 신랑
+人面魚|Human-faced fish|人面魚|인면어
+颱風眼|Eye of the typhoon|台風の目|태풍의 눈
+塞車龍|Traffic jam dragon|渋滞ドラゴン|교통 체증 용
+半夜敲門，自稱是你姑婆。|Knocks at midnight and says she's your great-aunt.|夜中に戸をたたき、大おばだと名乗る。|한밤중에 문을 두드리며 고모할머니라고 한다.
+怕紅色、怕鞭炮、怕你準時上班。|Fears red, firecrackers and people who get to work on time.|赤色と爆竹と、定時に出勤する人が苦手。|빨간색, 폭죽, 정시 출근하는 사람을 무서워한다.
+專門帶人在山裡繞圈。|Leads hikers around in circles.|山で人をぐるぐる迷わせる専門家。|산에서 사람을 빙빙 돌게 한다.
+找人交班的時候特別客氣。|Very polite when looking for a replacement.|交代要員を探すときだけ、やけに丁寧。|교대할 사람을 찾을 때 유난히 공손하다.
+嫁過去才知道他是蛇。|You only find out he's a snake after the wedding.|嫁いで初めて蛇だとわかる。|시집가고 나서야 뱀인 줄 안다.
+問你：魚肉好吃嗎？|Asks: was the fish tasty?|「魚の身はおいしい？」と聞いてくる。|이렇게 묻는다: 생선 맛있니?
+安靜十分鐘，接著全部重來。|Ten quiet minutes, then all of it again.|10分だけ静かになり、また最初から。|10분 조용하다가 처음부터 다시.
+連假第一天就在國道等你。|Waits on the freeway from day one of the long weekend.|連休初日から高速道路で待っている。|연휴 첫날부터 고속도로에서 기다린다.
+弱點：你的{}屬性攻擊力 +#%|Weak spot: your {} cards get +#% ATK|弱点：あなたの{}属性の攻撃力+#%|약점: 내 {} 속성 공격력 +#%
+每次打 # 回合，打掉多少算多少|# rounds per try; all damage counts|1回#ラウンド、与えた分だけ加算|한 번에 #라운드, 입힌 만큼 누적
+你這週貢獻 # 傷害，還有 # 天。|You dealt # this week. # days left.|今週の与ダメージ #。あと#日。|이번 주 내 피해량 #. #일 남음.
+今天 #／# 次，消耗 # 杯珍奶|#/# today, costs # teas|今日 #/#回、タピオカ#杯|오늘 #/#회, 버블티 #잔
+全部打倒了|All defeated|すべて撃破|모두 격파
+第 # 關 剩 #|Level #: # left|第#段階 残り#|#단계 남은 체력 #
+全台合計 # 傷害，已打倒 # 關。打倒一關，有出手的人各得 # 金幣。|Island total: # damage, # levels down. Everyone who fought gets # coins per level.|全島合計 #ダメージ、#段階撃破。1段階ごとに参加者全員が#コイン。|전국 합계 # 피해, #단계 격파. 단계마다 참가자 모두 #코인.
+讀不到全台進度|Couldn't load island progress|全島の進み具合を読み込めません|전국 진행 상황을 불러올 수 없어요
+弱點 {}屬性|Weak to {}|弱点 {}属性|약점 {} 속성
+# 回合|# rounds|#ラウンド|#라운드
+{}挨打了|{} took a beating|{}に命中|{}에게 한 방
+這次造成|Damage dealt|今回の与ダメージ|이번 피해량
+你這週貢獻 #，全台合計 #|You this week: #. Island: #|今週のあなた #、全島合計 #|이번 주 나 #, 전국 합계 #
+回魔王頁|Back to the boss|ボスのページへ|보스 화면으로
+全台魔王|Island boss|全島ボス|전국 보스
+已造成 # 傷害|# damage dealt|与ダメージ #|입힌 피해 #
+今天的魔王挑戰次數用完了，明天再來|No boss tries left today. Come back tomorrow.|今日のボス挑戦は終わりです。また明日。|오늘 보스 도전 횟수를 다 썼어요. 내일 다시 오세요.
+要先打過這週的魔王才能領|Fight this week's boss first|まず今週のボスに挑んでください|이번 주 보스와 먼저 싸워야 받을 수 있어요
+這一關還沒打倒|That level is still standing|この段階はまだ倒されていません|이 단계는 아직 깨지지 않았어요
+這個工位還在忙|That position is taken|この枠は勤務中です|이 자리는 근무 중이에요
+這個工位是空的|That position is empty|この枠は空です|이 자리는 비어 있어요
+還沒下班|The shift isn't over|まだ勤務中です|아직 근무 중이에요
+等級還沒到|You haven't reached that level|レベルが足りません|레벨이 부족해요
+今天的看圖猜台灣已經玩過了|You've played today's photo quiz|今日の写真クイズは挑戦済みです|오늘 사진 퀴즈는 이미 했어요
+看圖猜台灣答對 # 題|Get # photo quiz answers right|写真クイズで#問正解|사진 퀴즈 #문제 맞히기
+挑戰全台魔王 # 次|Fight the island boss # times|全島ボスに#回挑戦|전국 보스 #회 도전
+完成 # 次打工|Finish # jobs|バイトを#回完了|아르바이트 #회 완료
+看圖猜台灣每天 # 題，每題 # 金幣，全對再加 #。打工派遣每天最多領 # 金幣。|The photo quiz has # questions a day at # coins each, plus # for a perfect score. Jobs pay up to # coins a day.|写真クイズは毎日#問、1問#コイン、全問正解で+#。バイト代は1日最大#コイン。|사진 퀴즈는 매일 #문제, 문제당 #코인, 만점이면 +#. 아르바이트는 하루 최대 #코인.
+全台打魔王每人每天 # 次，每週換一隻。所有人的傷害加在一起，每打倒一關，有出手的人各得 # 金幣。|Everyone gets # boss tries a day, with a new boss each week. All damage adds up, and each level that falls pays # coins to everyone who fought.|ボス討伐は1人1日#回、毎週交代。全員のダメージが合算され、1段階倒すごとに参加者全員が#コイン。|보스 토벌은 1인 하루 #회, 매주 교체. 모두의 피해가 합쳐지고 단계마다 참가자 모두 #코인.
+店面與運勢|Shop and fortune|店と運勢|가게와 운세
+做什麼都會累積店面經驗，一天最多 #。每升一級領 # 金幣，每 # 級再送 # 張免費抽卡，店面也會多一樣裝飾。等級不影響對戰。|Everything you do gives shop XP, up to # a day. Each level pays # coins, every # levels adds # free draws, and new decorations appear. Levels don't affect battles.|何をしても店の経験値がたまり、1日最大#。レベルごとに#コイン、#レベルごとに無料#枚、店の飾りも増えます。レベルは対戦に影響しません。|무엇을 하든 가게 경험치가 쌓이고 하루 최대 #. 레벨마다 #코인, #레벨마다 무료 #장, 장식도 늘어요. 레벨은 대전에 영향을 주지 않아요.
+每天可以抽一支籤。幸運屬性在闖關、夜市和魔王裡攻擊力 +#%，真人對戰不算。|Draw one fortune a day. Your lucky element gets +#% ATK in stages, the night market and boss raids, not in player battles.|おみくじは1日1回。ラッキー属性はステージ、夜市、ボス戦で攻撃力+#%、対人戦では無効。|운세는 하루 한 번. 행운의 속성은 스테이지, 야시장, 보스전에서 공격력 +#%, 플레이어 대전에는 적용되지 않아요.
+卡背是收藏品，達成條件就會解鎖，點大廳的招牌可以更換。|Card backs are collectibles. Meet the condition to unlock one, then tap the lobby sign to change it.|カード裏面はコレクション。条件を満たすと解放され、ロビーの看板から変更できます。|카드 뒷면은 수집품이에요. 조건을 채우면 해금되고 로비 간판을 눌러 바꿀 수 있어요.
+每週有一個主打縣市，每張卡有 #% 機率來自那裡。|One county is featured each week; each card has a #% chance to come from there.|毎週1つの県市をピックアップ。各カード#%の確率でそこから出ます。|매주 한 지역이 추천되고 카드마다 #% 확률로 그곳에서 나와요.
 `;
 const LS=['zh','en','ja','ko'],TAG={zh:'zh-Hant',en:'en',ja:'ja',ko:'ko'},NAME={zh:'中文',en:'English',ja:'日本語',ko:'한국어'};
 const NUM=/\d[\d,]*(?:\.\d+)?/g,exact=new Map(),pats=[];

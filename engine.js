@@ -12,6 +12,10 @@ const CFG={
   CHAIN:.25,                        // 同鄉連線：接著打同縣市的卡，攻擊力加成
   NIGHT_CAP:300, TEAM_CAP:100,      // 夜市每天最多領的金幣、每人每天最多貢獻給縣市的分數
   FAV:3,                            // 鎮店之寶張數
+  FEAT_RATE:.2,                     // 本週主打縣市：每張卡有這個機率來自主打縣市
+  XP_CAP:600, LV_MAX:50, LV_COINS:100, // 店面經驗每天上限、最高等級、升級獎金
+  QUIZ_N:10, QUIZ_COINS:15, QUIZ_ALL:50, QUIZ_SEC:15, // 看圖猜台灣：每天題數、每題金幣、全對加碼、每題秒數
+  JOB_CAP:300, BOSS_TRY:3, BOSS_ROUNDS:6, BOSS_COINS:50, // 打工每天最多金幣、魔王每天次數、每次回合數、每關獎金
   HAND:5, HP_MUL:6, ROUND_SEC:30, WAIT_SEC:45 // 手牌張數、血量倍率、每回合思考秒數、對手斷線判定秒數
 };
 const TIERS=[
@@ -108,8 +112,8 @@ function step(st,m0,m1){ // m = {k:卡片, s:戰術, h:補牌後手牌的屬性}
 function rnd(){const u=new Uint32Array(1);(root.crypto||globalThis.crypto).getRandomValues(u);return u[0]/4294967296}
 const pick=a=>a[Math.floor(rnd()*a.length)];
 const rollTier=()=>{let x=rnd()*100,t=0;for(;t<TIERS.length-1;t++){x-=TIERS[t].rate;if(x<0)break}return t};
-function pull(n=CFG.PULL_SIZE,pity=0,ev=null){ // 回傳卡片與新的保底計數
-  const cards=[];for(let i=0;i<n;i++){let t=rollTier();if(++pity>=CFG.PITY&&t<5)t=5;if(t>=5)pity=0;cards.push(key(ev&&rnd()<CFG.EVENT_RATE?pick(ev.ids):Math.floor(rnd()*BASE),t))}
+function pull(n=CFG.PULL_SIZE,pity=0,ev=null,home=null){ // 回傳卡片與新的保底計數。ev 節慶卡、home 本週主打縣市的卡
+  const cards=[];for(let i=0;i<n;i++){let t=rollTier();if(++pity>=CFG.PITY&&t<5)t=5;if(t>=5)pity=0;cards.push(key(ev&&rnd()<CFG.EVENT_RATE?pick(ev.ids):home&&rnd()<CFG.FEAT_RATE?pick(home):Math.floor(rnd()*BASE),t))}
   return{cards,pity};
 }
 /* 電腦出牌：看得到對方手牌屬性，看不到是哪張。lv 是認真程度（0 到 1），認真時會參考玩家常用的戰術 */
@@ -137,11 +141,11 @@ const setOf=id=>root.CARD_SETS.find(s=>s.id===id);
 function eventNow(t){const d=iso(dayNo(t)),e=root.EVENTS.find(e=>e[1]<=d&&d<=e[2]);if(!e)return null;const s=root.CARD_SETS.find(s=>s.ev===e[0]);return{...s,from:e[1],to:e[2],left:Math.round((Date.parse(e[2])-Date.parse(d))/DAY)+1}}
 function nextEvent(t){const d=iso(dayNo(t)),e=root.EVENTS.find(e=>e[1]>d);return e&&{...root.CARD_SETS.find(s=>s.ev===e[0]),from:e[1],to:e[2]}}
 /* ---- 每日任務 ---- */
-const QP=[...'金木水火土'].map(e=>({k:'el'+e,n:5,t:`打出 5 張${e}屬性卡`})).concat([{k:'s0',n:6,t:'用強攻出牌 6 次'},{k:'s1',n:5,t:'用防守出牌 5 次'},{k:'s2',n:5,t:'用奇襲出牌 5 次'},{k:'ctr',n:4,t:'用剋制屬性攻擊 4 次'},{k:'read',n:4,t:'戰術剋制對手 4 次'},{k:'play',n:3,t:'打完 3 場對戰'},{k:'fuse',n:1,t:'合成 1 次卡片'},{k:'c景點',n:4,t:'打出 4 張景點卡'},{k:'c特產',n:3,t:'打出 3 張特產卡'},{k:'ch',n:3,t:'觸發同鄉連線 3 次'},{k:'nm',n:4,t:'夜市不歸路打贏 4 攤'}]);
+const QP=[...'金木水火土'].map(e=>({k:'el'+e,n:5,t:`打出 5 張${e}屬性卡`})).concat([{k:'s0',n:6,t:'用強攻出牌 6 次'},{k:'s1',n:5,t:'用防守出牌 5 次'},{k:'s2',n:5,t:'用奇襲出牌 5 次'},{k:'ctr',n:4,t:'用剋制屬性攻擊 4 次'},{k:'read',n:4,t:'戰術剋制對手 4 次'},{k:'play',n:3,t:'打完 3 場對戰'},{k:'fuse',n:1,t:'合成 1 次卡片'},{k:'c景點',n:4,t:'打出 4 張景點卡'},{k:'c特產',n:3,t:'打出 3 張特產卡'},{k:'ch',n:3,t:'觸發同鄉連線 3 次'},{k:'nm',n:4,t:'夜市不歸路打贏 4 攤'},{k:'qz',n:5,t:'看圖猜台灣答對 5 題'},{k:'bs',n:2,t:'挑戰全台魔王 2 次'},{k:'jb',n:2,t:'完成 2 次打工'}]);
 const QCOIN={w:300,a:200,b:200,z:300};
 function quests(day){const a=(day*7+3)%QP.length;let b=(day*11+8)%QP.length;if(b===a)b=(b+1)%QP.length;return[{id:'w',k:'win',n:1,t:'配對對戰拿下首勝'},{id:'a',...QP[a]},{id:'b',...QP[b]}]}
 const blankDay=day=>({day,p:{},c:[],bot:0});
-const EXTRA={fav:[],sg:{day:0,n:0},tr:{},nb:0,tw:{week:0,ct:-1,pts:0}}; // 後來加的欄位；舊存檔沒有，讀取時補上
+const EXTRA={fav:[],sg:{day:0,n:0},tr:{},nb:0,tw:{week:0,ct:-1,pts:0},xp:0,lvc:1,bk:0,qb:0,jb:{},bw:{week:0,d:0,c:0}}; // 後來加的欄位；舊存檔沒有，讀取時補上
 const full=x=>x&&({...JSON.parse(JSON.stringify(EXTRA)),...x});
 const today=(u,t)=>u.d&&u.d.day===dayNo(t)?u.d:blankDay(dayNo(t));
 function questList(u,t){const d=today(u,t),q=quests(d.day).map(x=>{const v=Math.min(x.n,d.p[x.k]||0);return{...x,v,ok:v>=x.n,done:d.c.includes(x.id),coins:QCOIN[x.id]}});const v=q.filter(x=>x.done).length;q.push({id:'z',t:'三個任務都領完',n:3,v,ok:v>=3,done:d.c.includes('z'),coins:QCOIN.z});return q}
@@ -175,7 +179,7 @@ function stageSession(i,o){
   const g=STAGES[i],c=countyOf(g.ct),lv=.25+i*.17,r={mods:[MOD(),MOD()],boss:1,lv:.25+i*.03};g.rules.forEach(x=>x.f(r));
   const home=[];rows().forEach((x,j)=>{if(x[7]===c&&j<BASE)home.push(j)});const foe=[];
   for(let n=0;n<22;n++){const id=n<11?home[Math.floor(rnd()*home.length)]:Math.floor(rnd()*BASE);foe.push(key(id,Math.min(6,Math.floor(lv)+(rnd()<lv%1?1:0))))}
-  const h=hpFor(might(o.keys,o.fav),might(foe)),hp=[Math.round(h*(1+collect(o.keys))/100)*100,Math.round(h*r.boss/100)*100];
+  withLuck(r.mods[0],o.luck);const h=hpFor(might(o.keys,o.fav),might(foe)),hp=[Math.round(h*(1+collect(o.keys))/100)*100,Math.round(h*r.boss/100)*100];
   return aiSession({kind:'stage',opp:g.boss,title:c,foe,hp,rule:{mods:r.mods,burn:r.burn,limit:r.limit,nosk:r.nosk},lv:Math.min(1,r.lv),...o});
 }
 const stageStars=st=>st.win!==0?0:1+(st.hp[0]>=st.max[0]*.5)+(st.round<=6);
@@ -195,7 +199,7 @@ function nightStart(keys,fav){const w=might(keys,fav),h=hpFor(w,w),max=Math.roun
 function nightMods(R){const m=MOD();R.b.forEach(k=>{const b=buffOf(k);if(b&&b.f)b.f(m)});return m}
 function nightSession(R,o){
   const n=R.n,big=n%5===0,foe=MOD();foe.atk=(.54+.05*n)*1.1**Math.max(0,n-10)*(big?1.1:1);foe.def=.8+.025*n;const h=Math.round(R.base*(.34+.04*n)*1.1**Math.max(0,n-10)*(big?1.25:1)/100)*100;
-  return aiSession({kind:'night',opp:STALLS[(n-1)%10],title:`第 ${n} 攤`,hp:[R.hp,h],rule:{max:[R.max,h],mods:[nightMods(R),foe]},lv:Math.min(.9,.1+n*.05),...o});
+  return aiSession({kind:'night',opp:STALLS[(n-1)%10],title:`第 ${n} 攤`,hp:[R.hp,h],rule:{max:[R.max,h],mods:[withLuck(nightMods(R),o.luck),foe]},lv:Math.min(.9,.1+n*.05),...o});
 }
 const nightPick=R=>{const a=BUFFS.filter(b=>b.k!=='heal'||R.hp<R.max*.95),o=[];while(o.length<3){const b=pick(a);if(!o.includes(b))o.push(b)}return o};
 /* ---- 每日殘局：全台玩家同一天同一題，對手的牌全部攤開 ---- */
@@ -217,6 +221,56 @@ function pzAll(q){ // 29,160 種打法全部算過
 }
 const PZ=[[99,'S',300],[90,'A',200],[70,'B',150],[0,'C',100]];
 function pzGrade(res,score){const less=res.all.filter(v=>v<score).length,pct=score>=res.top?100:Math.min(99,Math.floor(less/res.all.length*100)),g=PZ.find(x=>pct>=x[0]);return{pct,grade:g[1],coins:g[2]}}
+/* ---- 本週主打縣市：每週輪一個，抽卡更容易抽到 ---- */
+const homes={};
+const homeOf=c=>homes[c]||(homes[c]=rows().map((_,i)=>i).filter(i=>i<BASE&&rows()[i][7]===c));
+function featured(t){const w=weekNo(t),ct=ROUTE[(w*5+2)%22],n=countyOf(ct);return{ct,n,ids:homeOf(n),left:Math.max(1,Math.ceil((weekEnd(t)-t)/DAY))}}
+/* ---- 店面等級：做什麼都有經驗，一天有上限。等級只給外觀、金幣和免費抽卡，不影響勝負 ---- */
+const XP={play:15,win:15,fuse:8,nm:6,qz:4,jb:12,bs:18,sg:30,pz:30,st3:12,dr:10,qd:10};
+const xpFor=l=>20*(l*l-1), lvOf=xp=>{let l=1;while(l<CFG.LV_MAX&&xp>=xpFor(l+1))l++;return l}; // 升到第 l 級總共要多少經驗
+const lvFree=l=>l%5===0?10:0;
+/* 等級到了，店面就多一樣東西 */
+const DECO=[[2,'plant1','龜背芋盆栽'],[3,'lantern','紅燈籠'],[4,'mail','紅綠郵筒'],[5,'flowerbox','窗台花箱'],[7,'plant2','青花瓷盆花'],[9,'cat','店貓'],[11,'pennant','三角旗串'],[13,'scooter','小綿羊機車'],[15,'gacha','扭蛋機'],[18,'neon','花磚霓虹燈'],[22,'plaque','金字招牌'],[28,'stars','滿天煙火']];
+const kinds=b=>new Set(Object.keys(b).map(k=>idOf(+k))).size;
+/* 卡背：外觀收藏 */
+const BACKS=[{n:'素瓷',d:'一開始就有',ok:()=>true},{n:'青花海波',d:'店面 3 級',ok:u=>lvOf(u.xp)>=3},{n:'胭脂如意',d:'店面 6 級',ok:u=>lvOf(u.xp)>=6},{n:'翠玉龜甲',d:'店面 10 級',ok:u=>lvOf(u.xp)>=10},{n:'黃釉回紋',d:'店面 14 級',ok:u=>lvOf(u.xp)>=14},{n:'青瓷菱花',d:'店面 20 級',ok:u=>lvOf(u.xp)>=20},
+  {n:'紫藤',d:'環島闖關全部過關',ok:u=>Object.keys(u.tr).length>=22},{n:'竹影',d:'累計簽到 22 天',ok:u=>u.sg.n>=22},{n:'花火',d:'夜市不歸路打贏 12 攤',ok:u=>u.nb>=12},{n:'銀絲鐵窗花',d:'看圖猜台灣連對 30 題',ok:u=>u.qb>=30},{n:'泥金牡丹',d:'收集 1,000 種卡',ok:(u,b)=>kinds(b)>=1000},{n:'螺鈿',d:'收集 2,500 種卡',ok:(u,b)=>kinds(b)>=2500}];
+/* ---- 今日運勢：同一個人同一天結果固定 ---- */
+const LUCK=['大吉','中吉','小吉','吉','末吉'],DO=['抽一次十連','挑戰夜市不歸路','幫愛卡升星','解每日殘局','派卡片去打工','猜十題看圖','找朋友對戰','收集同鄉卡片'],DONT=['連續強攻三次','把重複卡全部合掉','忘記簽到','珍奶喝太快','看到迷因卡就出','半夜還在打魔王','跟對手比防守','忘記領任務'];
+const strHash=s=>{let h=2166136261;for(const c of s){h^=c.codePointAt(0);h=Math.imul(h,16777619)}return h>>>0};
+function fortune(t,nick){const r=seeded(dayNo(t)*31+strHash(nick)%99991),p=a=>a[Math.floor(r()*a.length)],x=r();return{l:LUCK[x<.22?0:x<.45?1:x<.68?2:x<.88?3:4],el:p([...'金木水火土']),ct:countyOf(Math.floor(r()*22)),yes:p(DO),no:p(DONT),n:1+Math.floor(r()*60)}}
+const LUCKY=.1; // 幸運屬性在闖關、夜市、魔王的攻擊力加成
+const withLuck=(m,el)=>{if(el)m.el[el]=(m.el[el]||1)*(1+LUCKY);return m};
+/* ---- 看圖猜台灣 ---- photo：卡號 → 照片檔名（沒有照片的不出題） */
+const QA=new Set(['景點','古蹟']),QC=new Set(['小吃','特產','茶飲','生態','物品','民俗','節慶','山岳']);
+const bigram=(a,b)=>{for(let i=0;i<a.length-1;i++)if(b.includes(a.slice(i,i+2)))return true;return false};
+function quizPool(photo){const f={},a=[],c=[];rows().forEach((r,i)=>{const p=photo[i];if(!p||f[p])return;f[p]=1;if(QA.has(r[1]))a.push(i);else if(QC.has(r[1]))c.push(i)});return{a,c,photo}}
+function quizQ(P,r,hard){ // 一題：{type,id,opts,ans}。type：name 看圖選名字、county 看圖選縣市、pic 看名字選圖
+  const p=a=>a[Math.floor(r()*a.length)],x=r(),type=x<.55?'name':x<.75?'county':'pic';
+  for(let g=0;g<60;g++){
+    const src=type==='county'?P.a:r()<.5?P.a:P.c,id=p(src),R=rows()[id];if(type==='county'&&!R[7])continue;
+    if(type==='county'){const o=[R[7]];while(o.length<4){const c=countyOf(Math.floor(r()*22));if(!o.includes(c))o.push(c)}o.sort();return{type,id,opts:o,ans:o.indexOf(R[7])}}
+    const o=[id];for(let k=0;k<400&&o.length<4;k++){const j=p(src),Q=rows()[j];if(o.includes(j)||Q[1]!==R[1]||o.some(q=>P.photo[q]===P.photo[j]||bigram(rows()[q][0],Q[0]))||(QA.has(R[1])?(hard?Q[2]!==R[2]&&k<200:Q[2]===R[2])||Q[7]===R[7]:o.some(q=>rows()[q][2]===Q[2])))continue;o.push(j)}
+    if(o.length<4)continue;for(let i=3;i>0;i--){const j=Math.floor(r()*(i+1));[o[i],o[j]]=[o[j],o[i]]}return{type,id,opts:o,ans:o.indexOf(id)}}
+  return null}
+function quizDay(P,day){const r=seeded(day*13+7),o=[],seen=new Set();while(o.length<CFG.QUIZ_N){const q=quizQ(P,r,o.length>=5);if(q&&!seen.has(q.id)){seen.add(q.id);o.push(q)}}return o}
+const quizCoins=n=>n*CFG.QUIZ_COINS+(n===CFG.QUIZ_N?CFG.QUIZ_ALL:0);
+/* ---- 打工派遣：派 3 張卡去工作，時間到回來領錢 ---- */
+const JOBS=[['夜市擺攤',['小吃','茶飲']],['導覽解說',['景點','古蹟']],['產地採收',['特產','生態']],['廟會幫忙',['民俗','節慶','事件']],['登山巡守',['山岳','生態']],['里長助理',['鄉鎮','物品']],['社群小編',['迷因','事件']],['柑仔店補貨',['物品','特產']]].map((x,i)=>({i,n:x[0],c:x[1]}));
+const JOB_H={1:12,4:32,8:50},JOB_LV=[1,4,8]; // 時數對應的底薪、三個工位各要幾級
+const jobsToday=t=>{const r=seeded(dayNo(t)*17+3),a=[...JOBS];for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a.slice(0,4)};
+const jobMatch=(j,ks)=>ks.filter(k=>JOBS[j].c.includes(rows()[idOf(k)][1])).length,jobPay=(j,h,ks)=>Math.floor(JOB_H[h]*(1+.2*jobMatch(j,ks)));
+const jobLeft=(x,t)=>Math.max(0,x.t+x.h*3600000-t);
+/* ---- 全台合力打魔王：每週一隻，所有人的傷害加在一起 ---- */
+const BOSS_HP=[20000,52000,103000,185000,316000,525000,860000,1400000,2250000,3600000];
+const bossLv=d=>{let i=0;while(i<BOSS_HP.length&&d>=BOSS_HP[i])i++;return i}; // 已經打倒幾關
+const BOSSES=[['虎姑婆','半夜敲門，自稱是你姑婆。','火',stc(0,20)],['年獸','怕紅色、怕鞭炮、怕你準時上班。','火',cat('節慶',50)],['魔神仔','專門帶人在山裡繞圈。','金',cat('山岳',40)],['水鬼','找人交班的時候特別客氣。','土',stc(2,20)],['蛇郎君','嫁過去才知道他是蛇。','金',chx(2)],['人面魚','問你：魚肉好吃嗎？','土',cat('小吃',40)],['颱風眼','安靜十分鐘，接著全部重來。','土',burn(3)],['塞車龍','連假第一天就在國道等你。','水',skx(2)]].map((x,i)=>({i,n:x[0],d:x[1],weak:x[2],rule:x[3]}));
+const bossNow=t=>BOSSES[(weekNo(t)+3)%BOSSES.length];
+function bossSession(t,o){
+  const g=bossNow(t),foe=foeOf(o.keys),w=might(o.keys,o.fav),h=hpFor(w,w),r={mods:[withLuck(MOD(),o.luck),MOD()],boss:1};g.rule.f(r);
+  const m=r.mods[0];m.el[g.weak]=(m.el[g.weak]||1)*1.5;r.mods[1].atk*=.85;
+  return aiSession({kind:'boss',opp:g.n,title:'全台魔王',foe,hp:[Math.round(h*(1+collect(o.keys))/100)*100,9999990],rule:{mods:r.mods,burn:0,limit:CFG.BOSS_ROUNDS},lv:.35,...o});
+}
 /* ---- 縣市對抗賽：每種活動貢獻的分數 ---- */
 const TEAM={win:10,lose:3,bot:5,stage:5,night:2,sign:5,puzzle:5,prize:[500,300,200],min:50};
 /* ---- 升星：放進去的卡換成材料點數，同名卡算 5 倍 ---- */
@@ -234,9 +288,20 @@ const bestOf=(b,id,t)=>{let k=0,n=0;for(let g=0;g<=CFG.STAR_MAX;g++){const c=b[k
 const FRESH={coins:0,tea:CFG.TEA_MAX,teaHour:0,free:CFG.FREE_PULLS,pulls:0,pity:0,wins:0,losses:0,draws:0,d:{day:0,p:{},c:[],bot:0},rk:{week:0,pts:0},st:{},stl:'',ti:'',lastMatch:'',settled:''};
 const ACT={
   draw(u,t){const p={pulls:u.pulls+CFG.PULL_SIZE};if(u.free>=CFG.PULL_SIZE)p.free=u.free-CFG.PULL_SIZE;else if(u.coins>=CFG.PULL_PRICE)p.coins=u.coins-CFG.PULL_PRICE;else throw Error('金幣不夠，去對戰或解任務賺一點吧');
-    const g=pull(CFG.PULL_SIZE,u.pity,eventNow(t));p.pity=g.pity;return{p,out:g.cards}},
+    const g=pull(CFG.PULL_SIZE,u.pity,eventNow(t),featured(t).ids);p.pity=g.pity;return{p,out:g.cards}},
   tea(u,t){const tea=teaNow(u,t);if(tea<CFG.TEA_COST)throw Error('珍奶不夠了，整點會補滿 100 杯');return{p:{tea:tea-CFG.TEA_COST,teaHour:hour(t)}}},
-  progress(u,t,add){const d=today(u,t),p={...d.p};for(const k in add)p[k]=(p[k]||0)+add[k];return{p:{d:{...d,p}}}},
+  /* 任務進度，同時換算店面經驗（一天最多 XP_CAP） */
+  progress(u,t,add){const d=today(u,t),p={...d.p};let v=0;for(const k in add){p[k]=(p[k]||0)+add[k];v+=(XP[k]||0)*add[k]}
+    const got=Math.max(0,Math.min(v,CFG.XP_CAP-(d.xp||0))),q={d:{...d,p}};if(got){q.d.xp=(d.xp||0)+got;q.xp=u.xp+got}return{p:q,out:got}},
+  level(u){const l=u.lvc+1;if(l>CFG.LV_MAX||u.xp<xpFor(l))throw Error('等級還沒到');const f=lvFree(l),p={lvc:l,coins:u.coins+CFG.LV_COINS};if(f)p.free=u.free+f;return{p,out:{lv:l,coins:CFG.LV_COINS,free:f}}},
+  back(u,i){return{p:{bk:i}}},
+  quiz(u,t,n){const d=today(u,t);if(d.qz)throw Error('今天的看圖猜台灣已經玩過了');const c=quizCoins(n);return{p:{d:{...d,qz:n+1},coins:u.coins+c},out:c}},
+  quizBest(u,n){return n>u.qb?{p:{qb:n},out:true}:{p:{},out:false}},
+  jobStart(u,t,s,j,h,ks){if(u.jb[s])throw Error('這個工位還在忙');return{p:{jb:{...u.jb,[s]:{j,h,t:Math.floor(t),r:jobPay(j,h,ks),k:ks}},jbl:String(s)}}},
+  jobEnd(u,t,s){const x=u.jb[s];if(!x)throw Error('這個工位是空的');if(jobLeft(x,t)>0)throw Error('還沒下班');const d=today(u,t),v=d.jc||0,c=Math.max(0,Math.min(x.r,CFG.JOB_CAP-v)),jb={...u.jb};delete jb[s];const p={jb,jbl:String(s)};if(c){p.d={...d,jc:v+c};p.coins=u.coins+c}return{p,out:c}},
+  jobStop(u,s){const jb={...u.jb};delete jb[s];return{p:{jb,jbl:String(s)}}},
+  boss(u,t,dmg){const d=today(u,t),w=weekNo(t),o=u.bw.week===w?u.bw:{d:0,c:0},n=d.bs||0;if(n>=CFG.BOSS_TRY)throw Error('今天的魔王挑戰次數用完了，明天再來');const v=Math.max(10,Math.min(60000,Math.round(dmg)));return{p:{d:{...d,bs:n+1},bw:{week:w,d:o.d+v,c:o.c}},out:v}},
+  bossClaim(u,t,total){const w=weekNo(t);if(u.bw.week!==w||!u.bw.d)throw Error('要先打過這週的魔王才能領');if(u.bw.c>=bossLv(total))throw Error('這一關還沒打倒');return{p:{bw:{...u.bw,c:u.bw.c+1},coins:u.coins+CFG.BOSS_COINS},out:CFG.BOSS_COINS}},
   quest(u,t,id){const q=questList(u,t).find(x=>x.id===id);if(!q||q.done||!q.ok)throw Error('這個任務還不能領');const d=today(u,t);return{p:{d:{...d,c:[...d.c,id]},coins:u.coins+q.coins},out:q.coins}},
   bot(u,t){const d=today(u,t);if(d.bot>=CFG.BOT_MAX)return{p:{},out:0};return{p:{d:{...d,bot:d.bot+1},coins:u.coins+CFG.BOT_COINS},out:CFG.BOT_COINS}},
   week(u,t){const w=weekNo(t);if(u.rk.week===w)return{p:{}};const r=rankOf(u.rk.pts);return{p:{rk:{week:w,pts:0},coins:u.coins+r.coins},out:u.rk.pts?{...r,pts:u.rk.pts}:null}},
@@ -253,7 +318,7 @@ const ACT={
   team(u,t,n){const w=weekNo(t),d=today(u,t),v=d.tp||0,c=Math.min(n,CFG.TEAM_CAP-v);if(u.tw.ct<0||u.tw.week!==w||c<=0)return{p:{},out:0};return{p:{d:{...d,tp:v+c},tw:{...u.tw,pts:u.tw.pts+c}},out:c}},
   title(u,id){if(id&&!(XT[id]?XT[id].ok(u):u.st[id]===3))throw Error('要先集滿這個主題');return{p:{ti:id}}}
 };
-const XT={x1:{t:'環島冠軍',d:'環島闖關全部過關',ok:u=>Object.keys(u.tr).length>=22},x2:{t:'夜市傳說',d:'夜市不歸路打贏 12 攤',ok:u=>u.nb>=12},x3:{t:'全勤里長',d:'累計簽到 22 天',ok:u=>u.sg.n>=22}};
+const XT={x1:{t:'環島冠軍',d:'環島闖關全部過關',ok:u=>Object.keys(u.tr).length>=22},x2:{t:'夜市傳說',d:'夜市不歸路打贏 12 攤',ok:u=>u.nb>=12},x3:{t:'全勤里長',d:'累計簽到 22 天',ok:u=>u.sg.n>=22},x4:{t:'台灣活地圖',d:'看圖猜台灣連對 20 題',ok:u=>u.qb>=20},x5:{t:'老街傳奇',d:'店面 30 級',ok:u=>u.lvc>=30}};
 /* 合成：5 張同等級 → 1 張高一級。可指定主題，優先給還沒有的那一種 */
 function fuse(bag,ks,setId,t){
   const T=tierOf(ks[0]);if(ks.length!==CFG.FUSE||ks.some(k=>tierOf(k)!==T))throw Error(`要放 ${CFG.FUSE} 張同等級的卡`);if(T>=6)throw Error('鑽石卡已經是最高級');
@@ -269,5 +334,5 @@ const hour=t=>Math.floor(t/3600000);
 const teaNow=(u,t)=>u.teaHour===hour(t)?u.tea:CFG.TEA_MAX;
 const cleanNick=s=>s.normalize('NFKC').trim();
 const nickErr=s=>!/^[\u3041-\u3096\u30a1-\u30fc\u3105-\u312f\u3400-\u4dbf\u4e00-\u9fff\uac00-\ud7a3\u3005A-Za-z0-9_]+$/.test(s)?'暱稱只能用中文、英文、日文、韓文、數字和底線':s.length<2?'暱稱至少 2 個字':s.length>10?'暱稱最多 10 個字':'';
-root.ENG={topFav,might,favOf,SKILL,MOD,starOf,plain,SG,foeOf,EXTRA,full,SIGN,ROUTE,countyOf,STAGES,stageSession,stageStars,collect,BUFFS,buffOf,nightCoins,nightStart,nightMods,nightSession,nightPick,puzzle,pzRun,pzAll,pzGrade,TEAM,MAT,matOf,starNeed,starUp,bestOf,XT,CFG,TIERS,BEATS,STANCE,key,idOf,tierOf,stat,total,power,elem,els,hit,hpFor,makePile,newState,legal,step,pull,aiMove,aiSession,BASE,pick,dayNo,weekNo,weekEnd,iso,setOf,eventNow,nextEvent,questList,quests,tally,RANKS,rankOf,stageNeed,setInfo,ownIds,FRESH,ACT,fuse,titleOf,STAGE,packBag,unpackBag,hour,teaNow,cleanNick,nickErr,rnd};
+root.ENG={featured,homeOf,XP,xpFor,lvOf,lvFree,DECO,BACKS,kinds,fortune,LUCKY,quizPool,quizQ,quizDay,quizCoins,JOBS,JOB_H,JOB_LV,jobsToday,jobMatch,jobPay,jobLeft,BOSS_HP,BOSSES,bossLv,bossNow,bossSession,seeded,topFav,might,favOf,SKILL,MOD,starOf,plain,SG,foeOf,EXTRA,full,SIGN,ROUTE,countyOf,STAGES,stageSession,stageStars,collect,BUFFS,buffOf,nightCoins,nightStart,nightMods,nightSession,nightPick,puzzle,pzRun,pzAll,pzGrade,TEAM,MAT,matOf,starNeed,starUp,bestOf,XT,CFG,TIERS,BEATS,STANCE,key,idOf,tierOf,stat,total,power,elem,els,hit,hpFor,makePile,newState,legal,step,pull,aiMove,aiSession,BASE,pick,dayNo,weekNo,weekEnd,iso,setOf,eventNow,nextEvent,questList,quests,tally,RANKS,rankOf,stageNeed,setInfo,ownIds,FRESH,ACT,fuse,titleOf,STAGE,packBag,unpackBag,hour,teaNow,cleanNick,nickErr,rnd};
 })(typeof window!=='undefined'?window:globalThis);
