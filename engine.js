@@ -230,7 +230,7 @@ const XP={play:15,win:15,fuse:8,nm:6,qz:4,jb:12,bs:18,sg:30,pz:30,st3:12,dr:10,q
 const xpFor=l=>20*(l*l-1), lvOf=xp=>{let l=1;while(l<CFG.LV_MAX&&xp>=xpFor(l+1))l++;return l}; // 升到第 l 級總共要多少經驗
 const lvFree=l=>l%5===0?10:0;
 /* 等級到了，店面就多一樣東西 */
-const DECO=[[2,'plant1','龜背芋盆栽'],[3,'lantern','紅燈籠'],[4,'mail','紅綠郵筒'],[5,'flowerbox','窗台花箱'],[7,'plant2','青花瓷盆花'],[9,'cat','店貓'],[11,'pennant','三角旗串'],[13,'scooter','小綿羊機車'],[15,'gacha','扭蛋機'],[18,'neon','花磚霓虹燈'],[22,'plaque','金字招牌'],[28,'stars','滿天煙火']];
+const DECO=[[2,'plant1','龜背芋盆栽'],[3,'lantern','紅燈籠'],[4,'mail','紅綠郵筒'],[5,'flowerbox','窗台花箱'],[7,'plant2','青花瓷盆花'],[9,'cat','店貓'],[11,'pennant','三角旗串'],[13,'scooter','小綿羊機車'],[15,'gacha','扭蛋機'],[18,'neon','霓虹燈招牌'],[22,'plaque','金字招牌'],[28,'stars','滿天煙火']];
 const kinds=b=>new Set(Object.keys(b).map(k=>idOf(+k))).size;
 /* 卡背：外觀收藏 */
 const BACKS=[{n:'素瓷',d:'一開始就有',ok:()=>true},{n:'青花海波',d:'店面 3 級',ok:u=>lvOf(u.xp)>=3},{n:'胭脂如意',d:'店面 6 級',ok:u=>lvOf(u.xp)>=6},{n:'翠玉龜甲',d:'店面 10 級',ok:u=>lvOf(u.xp)>=10},{n:'黃釉回紋',d:'店面 14 級',ok:u=>lvOf(u.xp)>=14},{n:'青瓷菱花',d:'店面 20 級',ok:u=>lvOf(u.xp)>=20},

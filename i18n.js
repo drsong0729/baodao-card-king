@@ -92,6 +92,7 @@ const D=`
 至少要有 # 張不同的卡才能出戰|You need at least # different cards to battle|対戦には#種類以上のカードが必要です|대전하려면 서로 다른 카드 #장이 필요해요
 至少要有 # 張不同的卡才能出戰，先去抽卡吧|You need at least # different cards to battle. Draw some first.|対戦には#種類以上のカードが必要です。まずガチャへ。|대전하려면 서로 다른 카드 #장이 필요해요. 먼저 뽑아 보세요.
 好友對戰|Play a Friend|フレンド対戦|친구 대전
+我的柑仔店|My shop|マイ駄菓子屋|내 가게
 開一個房間，把 # 位數房號傳給朋友就能直接對打。這個功能需要連線，正式版上線後才能用。|Open a room and send the #-digit code to a friend. This needs a connection and only works in the live version.|部屋を作り、#桁の番号を友だちに送れば対戦できます。オンライン機能のため正式版のみです。|방을 만들고 #자리 번호를 친구에게 보내면 바로 대전! 온라인 기능이라 정식판에서만 돼요.
 知道了|Got it|わかりました|알겠어요
 純切磋，沒有金幣也不算排位，每場一樣喝 # 杯珍奶。|Just for fun: no coins, no rank. Costs # bubble teas.|気軽な対戦。コインもランクもなし、タピオカ#杯を使います。|가볍게 한 판. 코인·랭크 없음, 버블티 #잔 소모.
@@ -188,7 +189,7 @@ const D=`
 關於卡池|About the Cards|カードについて|카드 정보
 # 種常態卡加 # 種節慶卡：|# regular cards plus # festival cards:|通常カード#種＋祭りカード#種：|일반 카드 #종 + 축제 카드 #종:
 景點與鄉鎮資料取自交通部觀光署「景點－觀光資訊資料庫」，古蹟資料取自文化部文化資產局，依政府資料開放授權條款使用。|Place data: Taiwan Tourism Administration open data. Monument data: Bureau of Cultural Heritage, Ministry of Culture. Both under the Open Government Data License.|観光地データは台湾交通部観光署、古跡データは文化部文化資産局のオープンデータを利用しています。|관광지 정보는 타이완 관광서, 고적 정보는 문화부 문화자산국의 공공데이터를 사용했어요.
-# 張卡使用真實照片，來自文化部文化資產局、交通部觀光署、各縣市政府與國家風景區管理處的開放資料，以及維基共享資源的自由授權照片。照片經過裁切與調色，點開卡片會標示作者與授權；同名特產共用照片。其他卡面是本遊戲繪製的花磚畫，鄉鎮地圖依內政部界線資料繪製；名稱中的品牌屬於各自所有人。|# cards use real photos from open data by the Bureau of Cultural Heritage, the Taiwan Tourism Administration, local governments and national scenic areas, plus freely licensed photos on Wikimedia Commons. Photos are cropped and color-adjusted; open a card to see its author and license. Same-name specialties share a photo. The rest are tile paintings made for this game; township maps use Ministry of the Interior boundary data. Brand names belong to their owners.|#枚のカードは実写真です。文化資産局・観光署・各県市政府・国家風景区管理処のオープンデータ、ウィキメディア・コモンズの自由利用写真を切り抜き・色調整して使用し、作者とライセンスはカードを開くと表示されます。同名の特産は写真を共用しています。その他は本作の花タイル画で、郷鎮の地図は内政部の境界データを使用しています。ブランド名は各所有者に帰属します。|카드 #장은 실제 사진이에요. 문화자산국, 관광서, 지방정부, 국가풍경구의 공공데이터, 위키미디어 공용의 자유 이용 사진을 자르고 색을 보정해 사용했고, 카드를 열면 저작자와 라이선스가 보여요. 같은 이름의 특산물은 사진을 함께 써요. 나머지는 이 게임의 꽃타일 그림이고, 향진 지도는 내정부 경계 데이터를 사용했어요. 브랜드 이름은 각 소유자의 것입니다.
+# 張卡使用真實照片，來自文化部文化資產局、交通部觀光署、各縣市政府與國家風景區管理處的開放資料，以及維基共享資源的自由授權照片。照片經過裁切與調色，點開卡片會標示作者與授權；同名特產共用照片。其他卡面是本遊戲繪製的插畫，鄉鎮地圖依內政部界線資料繪製；名稱中的品牌屬於各自所有人。|# cards use real photos from open data by the Bureau of Cultural Heritage, the Taiwan Tourism Administration, local governments and national scenic areas, plus freely licensed photos on Wikimedia Commons. Photos are cropped and color-adjusted; open a card to see its author and license. Same-name specialties share a photo. The rest are illustrations made for this game; township maps use Ministry of the Interior boundary data. Brand names belong to their owners.|#枚のカードは実写真です。文化資産局・観光署・各県市政府・国家風景区管理処のオープンデータ、ウィキメディア・コモンズの自由利用写真を切り抜き・色調整して使用し、作者とライセンスはカードを開くと表示されます。同名の特産は写真を共用しています。その他は本作のイラストで、郷鎮の地図は内政部の境界データを使用しています。ブランド名は各所有者に帰属します。|카드 #장은 실제 사진이에요. 문화자산국, 관광서, 지방정부, 국가풍경구의 공공데이터, 위키미디어 공용의 자유 이용 사진을 자르고 색을 보정해 사용했고, 카드를 열면 저작자와 라이선스가 보여요. 같은 이름의 특산물은 사진을 함께 써요. 나머지는 이 게임의 일러스트이고, 향진 지도는 내정부 경계 데이터를 사용했어요. 브랜드 이름은 각 소유자의 것입니다.
 照片|Photo|写真|사진
 彰化縣政府|Changhua County Government|彰化県政府|장화현 정부
 花蓮縣政府|Hualien County Government|花蓮県政府|화롄현 정부
@@ -591,8 +592,8 @@ const D=`
 {}第 # 名，你貢獻了 # 分|{} ranked #. You gave # pts.|{}は#位、あなたの貢献は#点|{} #위, 내 기여 #점
 這週再一起衝|Go again this week|今週もがんばろう|이번 주도 함께해요
 環島集章|Island Stamps|島一周スタンプ|섬 일주 도장
-累計簽到 # 天，今天已經蓋章了|# days total. Stamped today.|累計#日。今日は押しました|누적 #일. 오늘은 찍었어요
-累計簽到 # 天，今天已經蓋章了，第 # 圈|# days total. Stamped today. Lap #|累計#日。今日は押しました。#周目|누적 #일. 오늘은 찍었어요. #바퀴째
+累計簽到 # 天，今天已經蓋章了|Check-ins: #. Stamped today.|累計#日。今日は押しました|누적 #일. 오늘은 찍었어요
+累計簽到 # 天，今天已經蓋章了，第 # 圈|Check-ins: #. Stamped today. Lap #|累計#日。今日は押しました。#周目|누적 #일. 오늘은 찍었어요. #바퀴째
 今天是第 # 天|Today is day #|今日は#日目|오늘은 #일째
 今天是第 # 天，第 # 圈|Today is day #, lap #|今日は#日目、#周目|오늘은 #일째, #바퀴째
 +# 抽|+# draws|+#回|+#뽑기
@@ -840,7 +841,7 @@ const D=`
 三角旗串|Bunting|三角旗ガーランド|삼각 깃발
 小綿羊機車|Little scooter|原付スクーター|꼬마 스쿠터
 扭蛋機|Capsule machine|ガチャガチャ|캡슐 뽑기 기계
-花磚霓虹燈|Tile neon sign|花タイルのネオン|꽃타일 네온
+霓虹燈招牌|Neon sign|ネオンサイン|네온사인
 滿天煙火|Night fireworks|夜空の花火|밤하늘 불꽃놀이
 卡背|Card backs|カード裏面|카드 뒷면
 使用中|In use|使用中|사용 중
@@ -867,8 +868,8 @@ const D=`
 太好了|Great|やった|좋아요
 本週主打|This week:|今週のピックアップ|이번 주 추천
 每張卡有 #% 機率來自{}，還有 # 天。你收集了 #／# 種。|Each card has a #% chance to come from {}. # days left. You own #/#.|各カード#%の確率で{}のカード。あと#日。所持 #/#種。|카드마다 #% 확률로 {} 카드. #일 남음. 보유 #/#종.
-花磚翻翻樂|Tile flip|花タイルめくり|꽃타일 뒤집기
-點一下，翻開每一格|Tap each tile to flip it|タップしてめくろう|눌러서 뒤집어 보세요
+翻翻樂|Card flip|カードめくり|카드 뒤집기
+點一下，翻開每一格|Tap each card to flip it|タップしてめくろう|눌러서 뒤집어 보세요
 全部翻開|Flip all|全部めくる|모두 뒤집기
 回店裡|Back to the shop|店に戻る|가게로 돌아가기
 先決定等級，再從 # 種卡裡平均抽一種。連續 # 張沒有金卡以上時，第 # 張保證是金卡。主打縣市和節慶卡只影響抽到哪一種，不影響等級機率。金幣只能靠玩遊戲獲得，不能用錢買。|The tier is rolled first, then one of # cards. After # cards without gold or better, card # is guaranteed gold. The featured county and festival cards only change which card you get, never the tier odds. Coins come from playing and can't be bought.|先に等級、次に#種から1種を決めます。金以上が#枚出ないと#枚目は金確定。ピックアップ県市と祭りカードは種類だけに影響し、等級の確率は変わりません。コインは遊んで得るもので、購入できません。|등급을 먼저 정하고 #종에서 하나를 고릅니다. #장 연속 금 이상이 없으면 #번째는 금 확정. 추천 지역과 축제 카드는 종류에만 영향을 주고 등급 확률은 그대로예요. 코인은 플레이로만 얻고 살 수 없어요.
@@ -962,7 +963,7 @@ const D=`
 你這週貢獻 #，全台合計 #|You this week: #. Island: #|今週のあなた #、全島合計 #|이번 주 나 #, 전국 합계 #
 回魔王頁|Back to the boss|ボスのページへ|보스 화면으로
 全台魔王|Island boss|全島ボス|전국 보스
-已造成 # 傷害|# damage dealt|与ダメージ #|입힌 피해 #
+已造成 # 傷害|Dealt #|与ダメージ #|입힌 피해 #
 今天的魔王挑戰次數用完了，明天再來|No boss tries left today. Come back tomorrow.|今日のボス挑戦は終わりです。また明日。|오늘 보스 도전 횟수를 다 썼어요. 내일 다시 오세요.
 要先打過這週的魔王才能領|Fight this week's boss first|まず今週のボスに挑んでください|이번 주 보스와 먼저 싸워야 받을 수 있어요
 這一關還沒打倒|That level is still standing|この段階はまだ倒されていません|이 단계는 아직 깨지지 않았어요
@@ -979,7 +980,7 @@ const D=`
 店面與運勢|Shop and fortune|店と運勢|가게와 운세
 做什麼都會累積店面經驗，一天最多 #。每升一級領 # 金幣，每 # 級再送 # 張免費抽卡，店面也會多一樣裝飾。等級不影響對戰。|Everything you do gives shop XP, up to # a day. Each level pays # coins, every # levels adds # free draws, and new decorations appear. Levels don't affect battles.|何をしても店の経験値がたまり、1日最大#。レベルごとに#コイン、#レベルごとに無料#枚、店の飾りも増えます。レベルは対戦に影響しません。|무엇을 하든 가게 경험치가 쌓이고 하루 최대 #. 레벨마다 #코인, #레벨마다 무료 #장, 장식도 늘어요. 레벨은 대전에 영향을 주지 않아요.
 每天可以抽一支籤。幸運屬性在闖關、夜市和魔王裡攻擊力 +#%，真人對戰不算。|Draw one fortune a day. Your lucky element gets +#% ATK in stages, the night market and boss raids, not in player battles.|おみくじは1日1回。ラッキー属性はステージ、夜市、ボス戦で攻撃力+#%、対人戦では無効。|운세는 하루 한 번. 행운의 속성은 스테이지, 야시장, 보스전에서 공격력 +#%, 플레이어 대전에는 적용되지 않아요.
-卡背是收藏品，達成條件就會解鎖，點大廳的招牌可以更換。|Card backs are collectibles. Meet the condition to unlock one, then tap the lobby sign to change it.|カード裏面はコレクション。条件を満たすと解放され、ロビーの看板から変更できます。|카드 뒷면은 수집품이에요. 조건을 채우면 해금되고 로비 간판을 눌러 바꿀 수 있어요.
+卡背是收藏品，達成條件就會解鎖，到大廳的「我的柑仔店」可以更換。|Card backs are collectibles. Meet the condition to unlock one, then change it in "My shop" on the home screen.|カード裏面はコレクション。条件を満たすと解放され、ロビーの「マイ駄菓子屋」から変更できます。|카드 뒷면은 수집품이에요. 조건을 채우면 해금되고 로비의 "내 가게"에서 바꿀 수 있어요.
 每週有一個主打縣市，每張卡有 #% 機率來自那裡。|One county is featured each week; each card has a #% chance to come from there.|毎週1つの県市をピックアップ。各カード#%の確率でそこから出ます。|매주 한 지역이 추천되고 카드마다 #% 확률로 그곳에서 나와요.
 `;
 const LS=['zh','en','ja','ko'],TAG={zh:'zh-Hant',en:'en',ja:'ja',ko:'ko'},NAME={zh:'中文',en:'English',ja:'日本語',ko:'한국어'};

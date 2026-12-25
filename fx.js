@@ -3,7 +3,7 @@
 const calm=()=>matchMedia('(prefers-reduced-motion:reduce)').matches,R=(a=1,b)=>b===undefined?Math.random()*a:a+Math.random()*(b-a),T=Math.PI*2,pick=a=>a[Math.random()*a.length|0];
 let cv,g,W=0,H=0,D=1,P=[],on=false,last=0,amb=null;
 const COL={金:['#fff6cf','#ffd65a','#e0a020','#ffffff'],木:['#6fd08a','#2f9a5e','#bfe88a','#1f7d4a'],水:['#bdeaff','#4fb0ea','#1c7ac4','#ffffff'],火:['#fff0a8','#ffb03a','#ff6a2a','#e0301c'],土:['#d8b07a','#a8713c','#7a4c26','#f0d9ae'],gold:['#fff6cf','#ffd65a','#e9a820','#ffffff'],fest:['#e4472f','#edb535','#2f9a70','#2f74c8','#f8f1dc','#e58a9a']};
-const coin=new Image();coin.src='ui/ic-coin.webp';
+const coin=new Image();coin.src='ui/ic-coin.svg';
 const glows={};
 function glow(c){if(glows[c])return glows[c];const s=document.createElement('canvas');s.width=s.height=64;const x=s.getContext('2d'),r=x.createRadialGradient(32,32,0,32,32,32);r.addColorStop(0,c);r.addColorStop(.35,c+'aa');r.addColorStop(1,c+'00');x.fillStyle=r;x.fillRect(0,0,64,64);return glows[c]=s}
 function init(){if(cv)return;cv=document.createElement('canvas');cv.id='fx';cv.setAttribute('aria-hidden','true');document.body.append(cv);g=cv.getContext('2d');const fit=()=>{D=Math.min(2,devicePixelRatio||1);W=innerWidth;H=innerHeight;cv.width=W*D;cv.height=H*D};fit();addEventListener('resize',fit)}
@@ -65,7 +65,7 @@ const FX={
   /* 大廳的環境：白天飄油桐花，晚上飛螢火蟲 */
   ambient(kind,box){amb=null;if(!kind||calm())return;init();let acc=0;const b=()=>box.getBoundingClientRect();
     amb=dt=>{if(!box.isConnected){amb=null;return}acc+=dt;const q=b();if(kind==='petal'&&acc>.9){acc=0;add({t:'petal',x:q.left+R(q.width),y:q.top-10,vy:R(26,52),vx:R(-8,22),c:'#fffaf6',s:R(6,10),l:R(7,11),sway:26,q:R(9),va:R(-1,1),dr:1})}
-      if(kind==='fly'&&acc>.55){acc=0;add({t:'glow',x:q.left+R(q.width),y:q.top+q.height*R(.35,.95),vx:R(-24,24),vy:R(-22,8),c:'#d8ff7a',s:R(5,9),l:R(2.4,4.4),sway:44,q:R(9),dr:1})}};
+      if(kind==='fly'&&acc>.55){acc=0;add({t:'glow',x:q.left+R(q.width),y:q.top+q.height*R(.35,.95),vx:R(-24,24),vy:R(-22,8),c:'#ffd98a',s:R(6,13),l:R(2.4,4.4),sway:44,q:R(9),dr:1})}};
     if(!on){on=true;last=performance.now();requestAnimationFrame(loop)}},
   clear(){P=[];amb=null}
 };
